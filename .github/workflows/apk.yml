@@ -1,0 +1,94 @@
+# Gera o APK do Android nos servidores do GitHub, sem Expo Go e sem conta na Expo.
+# Cada APK é publicado na página "Releases" do repositório, com link direto para baixar no celular:
+#   https://github.com/<dono>/<repositório>/releases/latest/download/daily-maromba.apk
+# (sempre a versão mais recente). Também fica em "Actions" → "Artifacts", como antes.
+name: Gerar APK Android
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['prototype/**', '**.md']
+  workflow_dispatch:
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Compilar APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # para criar a release com o APK
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar Gradle (com cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Conferir tipos e rodar os testes
+        run: |
+          npx tsc --noEmit
+          npx jest --ci
+
+      - name: Gerar o projeto Android
+        run: npx expo prebuild --platform android --no-install
+        env:
+          CI: 1
+
+      - name: Compilar o APK
+        working-directory: android
+        # arm64-v8a cobre praticamente todos os celulares atuais; armeabi-v7a, os mais antigos
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Dar nome ao arquivo
+        run: cp android/app/build/outputs/apk/release/app-release.apk "daily-maromba-${{ github.run_number }}.apk"
+
+      - name: Disponibilizar o APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-maromba-apk-${{ github.run_number }}
+          path: daily-maromba-*.apk
+          retention-days: 30
+
+      - name: Publicar o APK na página de downloads (Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          cp "daily-maromba-$BUILD.apk" daily-maromba.apk
+          VERSION=$(node -p "require('./app.json').expo.version")
+          cat > notas.md <<EOF
+          APK de teste do Daily Maromba (versão $VERSION, compilação $BUILD), gerado a partir do commit ${GITHUB_SHA::7}.
+
+          **Como instalar no celular Android**
+          1. Toque em **daily-maromba.apk** logo abaixo, em *Assets*, para baixar.
+          2. Abra o arquivo baixado. Se o Android pedir, permita *instalar apps desta fonte*.
+          3. Toque em *Instalar mesmo assim* no aviso de app fora da Play Store.
+
+          Para atualizar, instale o APK novo por cima: os treinos são mantidos. Desinstalar o app apaga os dados.
+          Este APK é assinado apenas para testes (não serve para a Play Store).
+          EOF
+          sed -i 's/^          //' notas.md
+          gh release create "v$VERSION-build.$BUILD" daily-maromba.apk \
+            --target "$GITHUB_SHA" \
+            --title "Daily Maromba $VERSION — teste (compilação $BUILD)" \
+            --notes-file notas.md \
+            --latest
