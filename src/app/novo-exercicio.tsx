@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { GroupId, GROUPS } from '@/data/catalog';
-import { addToWorkout, makeCustomExercise } from '@/store/model';
+import { addToWorkout, EXERCISE_NAME_MAX, makeCustomExercise } from '@/store/model';
 import { useStore } from '@/store/store';
 import { Btn, Card, Chip, Field, Footer, Row, Seg, T, TopBar } from '@/ui/components';
 import { useColors } from '@/ui/theme';
@@ -35,7 +35,11 @@ export default function NewExercise() {
       <TopBar title="Adicionar exercício" onBack={() => router.back()} />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }} keyboardShouldPersistTaps="handled">
         <T v="muted">Faz um exercício que não está no catálogo? Coloque o nome e a categoria. Ele passa a aparecer no catálogo e pode entrar nos seus treinos e relatórios.</T>
-        <Field label="Nome do exercício" value={name} onChangeText={(t) => { setName(t); setErr(''); }} placeholder="Ex.: Muscle-up" maxLength={50} />
+        <View style={{ gap: 6 }}>
+          <Field label="Nome do exercício" value={name} onChangeText={(t) => { setName(t); setErr(''); }} placeholder="Ex.: Muscle-up" accessibilityHint={`Até ${EXERCISE_NAME_MAX} caracteres`}
+            style={name.trim().length > EXERCISE_NAME_MAX ? { borderColor: c.bad } : undefined} />
+          <T v="smallMuted" style={{ alignSelf: 'flex-end', color: name.trim().length > EXERCISE_NAME_MAX ? c.bad : c.muted }}>{`${name.trim().length}/${EXERCISE_NAME_MAX}`}</T>
+        </View>
         <View style={{ gap: 8 }}>
           <T v="smallMuted" style={{ fontWeight: '600' }}>Categoria</T>
           <Row wrap gap={8}>

@@ -750,6 +750,42 @@ TPL.crunch = {
   A: { x: 110, y: 166, t: 270, ua: 100, fa: 100, footAt: [146, 174], kb: 1, ft: 90 },
   B: { x: 110, y: 166, t: 236, ua: 70, fa: 74, footAt: [146, 174], kb: 1, ft: 90 }, track: 'head',
 };
+// abdômen (catálogo)
+TPL.plank = {
+  A: { anchor: 'toe', ax: 22, ay: 176, t: 104, th: 284, sh: 284, ft: 14, handAt: [172, 174], eb: -1 },
+  B: { anchor: 'toe', ax: 22, ay: 176, t: 103, th: 283, sh: 283, ft: 14, handAt: [172, 174], eb: -1 },
+  track: null,
+};
+TPL.leg_raise = {
+  A: { x: 104, y: 166, t: 270, ua: 90, fa: 90, th: 92, sh: 92, ft: 178 },
+  B: { x: 104, y: 166, t: 270, ua: 90, fa: 90, th: 178, sh: 178, ft: 92 },
+  track: 'ankle',
+};
+TPL.hanging_raise = {
+  A: { x: 98, y: 146, t: 180, handAt: [100, 36], eb: -1, th: 4, sh: 0, ft: 80 },
+  B: { x: 98, y: 146, t: 176, handAt: [100, 36], eb: -1, th: 92, sh: 92, ft: 170 },
+  track: 'ankle', props: TPL.pullup.props,
+};
+TPL.bicycle = {
+  A: { x: 112, y: 166, t: 242, handT: [8, -2], eb: 1, th: 205, sh: 80, ft: 170, th2: 100, sh2: 100, ft2: 190 },
+  B: { x: 112, y: 166, t: 242, handT: [8, -2], eb: 1, th: 100, sh: 100, ft: 190, th2: 205, sh2: 80, ft2: 170 },
+  track: 'knee',
+};
+TPL.mountain = {
+  A: { anchor: 'toe', ax: 30, ay: 176, t: 108, th: 288, sh: 288, ft: 22, th2: 288, sh2: 288, ft2: 22, handAt: [138, 174], eb: -1 },
+  B: { anchor: 'toe', ax: 30, ay: 176, t: 108, th: 288, sh: 288, ft: 22, th2: 76, sh2: -78, ft2: 10, handAt: [138, 174], eb: -1 },
+  track: null,
+};
+TPL.cable_crunch = {
+  A: { anchor: 'knee', ax: 92, ay: 172, t: 176, th: 0, sh: -90, ft: -90, handT: [6, 9], eb: 1 },
+  B: { anchor: 'knee', ax: 92, ay: 172, t: 118, th: 0, sh: -90, ft: -90, handT: [6, 9], eb: 1 },
+  track: 'head', pull: [150, 10], props: [{ r: [154, 8, 8, 169], fill: 'equip', op: 0.55 }],
+};
+TPL.dead_bug = {
+  A: { x: 108, y: 166, t: 270, ua: 182, fa: 182, th: 182, sh: 92, ft: 178, ua2: 182, fa2: 182, th2: 182, sh2: 92, ft2: 178 },
+  B: { x: 108, y: 166, t: 270, ua: 182, fa: 182, th: 100, sh: 100, ft: 188, ua2: 262, fa2: 262, th2: 182, sh2: 92, ft2: 178 },
+  track: 'ankle',
+};
 
 // ---------- renderização ----------
 function poseAt(tpl, k) {

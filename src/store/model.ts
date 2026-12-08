@@ -124,11 +124,13 @@ const PK_BY_GROUP: Record<GroupId, string> = {
   gluteos: 'glutes', panturrilha: 'calves', ombros: 'delts', antebraco: 'forearm', abdomen: 'abs',
 };
 
+export const EXERCISE_NAME_MAX = 50;
 export type NewExerciseInput = { name: string; group: GroupId; bodyweight: boolean; loc: 'a' | 'c' | 'ac'; desc: string };
 /** Valida e cria um exercício do usuário. Devolve o erro em texto ou o exercício. */
 export function makeCustomExercise(s: AppState, input: NewExerciseInput): { error: string } | { exercise: Exercise } {
   let name = input.name.trim().replace(/\s+/g, ' ');
   if (!name) return { error: 'Dê um nome ao exercício.' };
+  if (name.length > EXERCISE_NAME_MAX) return { error: `O nome pode ter no máximo ${EXERCISE_NAME_MAX} caracteres (agora tem ${name.length}).` };
   name = name.charAt(0).toUpperCase() + name.slice(1);
   if (allExercises(s).some((e) => normName(e.name) === normName(name))) return { error: 'Já existe um exercício com esse nome no catálogo.' };
   let id = 'meu-' + normName(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -304,6 +306,12 @@ export function averagePerWeek(s: AppState, now: number, weeks = 8): number | nu
   return days / nWeeks;
 }
 
+/** Evolução da carga comparando só semanas COMPLETAS: as 4 últimas terminadas contra as 4 anteriores.
+ * A semana atual fica de fora porque ainda não acabou (ela fazia a evolução parecer menor no início da semana). */
+export function completeWeeksEvolution(s: AppState, now: number) {
+  return evolutionPct(weeklyVolume(s, now, 9).slice(0, 8));
+}
+
 export function evolutionPct(vol: WeekPoint[]) {
   const last = vol.slice(-4).reduce((a, d) => a + d.v, 0), prev = vol.slice(-8, -4).reduce((a, d) => a + d.v, 0);
   if (!prev) return null;
@@ -360,3 +368,45 @@ export function seedDemo(base: AppState, now: number): AppState {
   }
   return { ...base, workouts, sessions, cardio, restWeekdays: [0, 4, 6], demo: true };
 }
+
+// ---------- backup (exportar e importar os dados) ----------
+export const BACKUP_APP = 'daily-maromba';
+export const BACKUP_FORMAT = 1;
+export type BackupSummary = { name: string; sessions: number; workouts: number; cardio: number; custom: number; exportedAt: number };
+
+/** Gera o conteúdo do arquivo de backup (JSON legível). O treino em andamento e cronômetros não entram. */
+export function makeBackup(s: AppState, now: number): string {
+  const state: AppState = { ...s, active: null, rest: null, cardioTimer: null };
+  return JSON.stringify({ app: BACKUP_APP, format: BACKUP_FORMAT, exportedAt: now, state }, null, 1);
+}
+
+/** Lê um arquivo de backup. Recusa arquivos de outros apps, formatos futuros e dados corrompidos. */
+export function parseBackup(text: string, now = Date.now()): { ok: true; state: AppState; summary: BackupSummary } | { ok: false; error: string } {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { ok: false, error: 'O arquivo não é um backup válido do Daily Maromba.' };
+  }
+  const b = raw as { app?: unknown; format?: unknown; exportedAt?: unknown; state?: unknown };
+  if (!b || typeof b !== 'object' || b.app !== BACKUP_APP || typeof b.state !== 'object' || !b.state) {
+    return { ok: false, error: 'O arquivo não é um backup válido do Daily Maromba.' };
+  }
+  if (typeof b.format !== 'number' || b.format > BACKUP_FORMAT) {
+    return { ok: false, error: 'Este backup foi feito por uma versão mais nova do app. Atualize o app e tente de novo.' };
+  }
+  const st = hydrate(JSON.stringify(b.state), now);
+  const lists: (keyof AppState)[] = ['workouts', 'sessions', 'cardio', 'custom', 'restWeekdays', 'restDates'];
+  if (!st.name || lists.some((k) => !Array.isArray(st[k]))) {
+    return { ok: false, error: 'O backup está incompleto ou corrompido.' };
+  }
+  const state: AppState = { ...st, active: null, rest: null, cardioTimer: null };
+  return {
+    ok: true,
+    state,
+    summary: { name: state.name, sessions: state.sessions.length, workouts: state.workouts.length, cardio: state.cardio.length, custom: state.custom.length, exportedAt: typeof b.exportedAt === 'number' ? b.exportedAt : 0 },
+  };
+}
+
+/** Nome do arquivo: daily-maromba-backup-AAAA-MM-DD.json */
+export const backupFileName = (now: number) => `daily-maromba-backup-${dkey(now)}.json`;

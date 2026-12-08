@@ -7,7 +7,7 @@ Feito com **Expo (React Native) + TypeScript**: um único código gera o app par
 ## O que o app faz
 
 - **Tela inicial com o nome da pessoa.** O nome aparece nos relatórios ("Parabéns, Antonio! Você evoluiu.") e no resumo de cada treino.
-- **Catálogo com 166 exercícios.** Abrange Bíceps, Tríceps, Antebraços, Peito, Costas, Dorsais, Ombros, Quadríceps, Posterior, Glúteos e Panturrilha, sem duplicatas, mais extras de calistenia. Tem busca e filtros por grupo, local (academia ou casa), equipamento e "Calistenia". Cada exercício traz ilustração animada, músculos principal e secundários, posição inicial, execução, respiração, erros comuns e orientações de segurança.
+- **Catálogo com 174 exercícios.** Abrange Bíceps, Tríceps, Antebraços, Peito, Costas, Dorsais, Ombros, Quadríceps, Posterior, Glúteos, Panturrilha e Abdômen, sem duplicatas, mais extras de calistenia. Tem busca e filtros por grupo, local (academia ou casa), equipamento e "Calistenia". Cada exercício traz ilustração animada, músculos principal e secundários, posição inicial, execução, respiração, erros comuns e orientações de segurança.
 - **Adicionar exercício.** Se o exercício não está no catálogo, a pessoa informa o nome e a categoria e ele passa a fazer parte do catálogo, dos treinos e dos relatórios. O app bloqueia nomes repetidos.
 - **Treinos.** Para cada exercício a pessoa define séries, repetições, carga e tempo de descanso.
 - **Treino em andamento.**
@@ -22,11 +22,33 @@ Feito com **Expo (React Native) + TypeScript**: um único código gera o app par
   - marcas pessoais em kg;
   - cardio por semana.
 - **Dias de descanso**, fixos na semana ou marcados só para hoje.
+- **Backup.** Em Ajustes, "Fazer backup agora" gera um arquivo e abre o menu de compartilhar (Google Drive, WhatsApp, e-mail…). "Restaurar de um arquivo" traz tudo de volta, por exemplo num celular novo.
+- **Privacidade.** Sem login, anúncios ou coleta de dados. A política está em Ajustes e em `docs/politica-de-privacidade.md`.
 - **Notificação "Cadê você?"** No horário escolhido (padrão 20h), em cada dia de treino sem treino registrado, o celular avisa. É uma notificação local: funciona sem internet e com o app fechado, e não dispara em dias de descanso. Ao abrir o app depois de um dia de treino perdido, aparece também um aviso dentro do app.
 
-## Como testar no celular
+## Instalar no celular (Android)
 
-Você precisa do [Node.js](https://nodejs.org) (versão LTS) no computador.
+Cada envio de código ao GitHub gera um APK novo automaticamente (GitHub Actions, arquivo `.github/workflows/apk.yml`) e o publica na página **Releases** do repositório. Link direto, sempre da versão mais recente:
+
+https://github.com/antonioalvescarvalhoneto3322-netizen/dayli-maromba/releases/latest/download/daily-maromba.apk
+
+Como o repositório é privado, é preciso estar logado no GitHub no navegador do celular. Abra o link, abra o arquivo baixado e permita "instalar apps desta fonte". Para atualizar, instale a versão nova por cima: os dados são mantidos.
+
+Também dá para gerar um APK manualmente em **Actions → Gerar APK Android → Run workflow**.
+
+## Publicar na Play Store
+
+A mesma compilação gera o **AAB** (formato exigido pela Play Store), disponível em **Actions → execução → Artifacts**. Para ele ser aceito:
+
+1. **Chave de assinatura.** Cadastre em **Settings → Secrets and variables → Actions** os segredos `DM_UPLOAD_KEYSTORE_BASE64`, `DM_UPLOAD_STORE_PASSWORD`, `DM_UPLOAD_KEY_ALIAS` e `DM_UPLOAD_KEY_PASSWORD`. A chave **não** fica no repositório. O plugin `plugins/withReleaseSigning.js` a usa quando os segredos existem; sem eles, o app continua assinado só para testes.
+2. **Número da versão.** É automático: `versionCode` = número da execução no GitHub (ver `app.config.js`). Para mudar a versão visível (ex.: 1.1.0), altere `version` no `app.json`.
+3. **Ficha da loja.** Textos, respostas de segurança dos dados, classificação, ícone, gráfico de destaque e capturas estão em `docs/loja/`.
+
+Para o **iPhone** (TestFlight e App Store) é necessária uma conta Apple Developer, que é paga. O caminho mais simples é o EAS da Expo: `npx eas-cli@latest build --platform ios --profile production`.
+
+## Rodar no computador (desenvolvimento)
+
+Você precisa do [Node.js](https://nodejs.org) (versão LTS).
 
 ```bash
 git clone https://github.com/antonioalvescarvalhoneto3322-netizen/dayli-maromba.git
@@ -44,25 +66,7 @@ npm install
 npx expo start
 ```
 
-Instale o app **Expo Go** no celular (Play Store ou App Store) e leia o QR code que aparece no terminal. O celular e o computador precisam estar na mesma rede Wi-Fi.
-
-O Expo Go é a forma mais rápida de ver o app, mas tem limites com notificações. Para testar tudo como no app final, gere o APK abaixo.
-
-## Gerar o app instalável (APK para Android)
-
-É preciso uma conta gratuita em [expo.dev](https://expo.dev). A compilação é feita na nuvem da Expo, sem Android Studio:
-
-```bash
-npx eas-cli@latest login
-```
-
-```bash
-npx eas-cli@latest build --platform android --profile preview
-```
-
-No fim, a Expo mostra um link para baixar o APK e instalar no celular.
-
-Para publicar na **Play Store**, troque `preview` por `production`. Para o **iPhone** (TestFlight e App Store) é necessária uma conta Apple Developer, que é paga; o comando é o mesmo, com `--platform ios --profile production`.
+Leia o QR code com o app **Expo Go** (mesma rede Wi-Fi) ou aperte `w` para abrir no navegador. O Expo Go tem limites com notificações; para testar tudo, use o APK.
 
 ## Para quem desenvolve
 
@@ -86,6 +90,11 @@ Para publicar na **Play Store**, troque `preview` por `production`. Para o **iPh
 | `src/store/storage.ts` | Salvamento no aparelho com SQLite (`expo-sqlite/kv-store`). Na versão web usa `localStorage`. |
 | `src/notifications.ts` | Notificações locais ("Cadê você?" e fim do descanso). |
 | `__tests__/` | Testes. |
+| `src/backup.ts` | Backup: gera o arquivo e abre o compartilhamento; restaura a partir de um arquivo (versão web em `backup.web.ts`). |
+| `src/store/restNotifier.ts` | Notificação de fim do descanso sem avisos residuais (toques rápidos em "Pular"). |
+| `app.config.js`, `plugins/` | Número de versão automático e assinatura do app com a chave própria. |
+| `.github/workflows/apk.yml` | Compila APK e AAB a cada envio e publica o APK em Releases. |
+| `docs/` | Política de privacidade e material da Play Store (`docs/loja/`). |
 | `prototype/` | Protótipo HTML aprovado (referência visual). |
 
 ## Ilustrações em 3D (opções)
@@ -98,6 +107,5 @@ As capas atuais são desenhadas pelo próprio app. Para trocar por 3D, basta ger
 
 ## Próximos passos sugeridos
 
-- Backup: exportar e importar os dados em arquivo, para trocar de celular sem perder o histórico.
 - Capas 3D.
-- Categoria Abdômen com exercícios do catálogo.
+- Versão para iPhone (TestFlight).

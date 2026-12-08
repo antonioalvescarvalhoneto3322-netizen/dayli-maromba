@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { FigureCover } from '@/figure/Figure';
 import {
-  addDays, dayState, dshort, evolutionPct, findExercise, fmtInt, fmtKg, personalRecords, streak, weekStart, weeklyCardioMin, weeklyFrequency, weeklyVolume, averagePerWeek, count, fmtDec1, plural,
+  addDays, dayState, dshort, completeWeeksEvolution, findExercise, fmtInt, fmtKg, personalRecords, streak, weekStart, weeklyCardioMin, weeklyFrequency, weeklyVolume, averagePerWeek, count, fmtDec1, plural,
 } from '@/store/model';
 import { useNow, useStore } from '@/store/store';
 import { Spark, WeekBars } from '@/ui/charts';
@@ -20,7 +20,7 @@ export default function Reports() {
   const freq = useMemo(() => weeklyFrequency(s, now), [s.sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   const cardio = useMemo(() => weeklyCardioMin(s, now), [s.cardio]); // eslint-disable-line react-hooks/exhaustive-deps
   const recs = useMemo(() => personalRecords(s), [s.sessions, s.custom]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pct = evolutionPct(vol);
+  const pct = completeWeeksEvolution(s, now);
   const top = recs.filter((r) => r.best > r.first).sort((a, b) => (b.best - b.first) / b.first - (a.best - a.first) / a.first)[0];
   const topEx = top ? findExercise(s, top.exId) : undefined;
   const avg = averagePerWeek(s, now);
@@ -39,10 +39,10 @@ export default function Reports() {
     text = `Você já registrou ${count(s.sessions.length, 'treino', 'treinos')}. Com 8 semanas de histórico, mostramos sua evolução de carga aqui.`;
   } else if (pct >= 0) {
     headline = `Parabéns, ${s.name}! Você evoluiu.`;
-    text = `Você levantou ${pct}% a mais nas últimas 4 semanas do que nas 4 anteriores.` + (top && topEx ? ` Destaque: ${topEx.name} subiu de ${fmtKg(top.first)} para ${fmtKg(top.best)} kg.` : '');
+    text = `Você levantou ${pct}% a mais nas últimas 4 semanas completas do que nas 4 anteriores.` + (top && topEx ? ` Destaque: ${topEx.name} subiu de ${fmtKg(top.first)} para ${fmtKg(top.best)} kg.` : '');
   } else {
     headline = `Bora retomar, ${s.name}!`;
-    text = `Sua carga total caiu ${Math.abs(pct)}% em relação às 4 semanas anteriores. Constância vence intensidade.`;
+    text = `Nas últimas 4 semanas completas, sua carga total caiu ${Math.abs(pct)}% em relação às 4 anteriores. Constância vence intensidade.`;
   }
 
   return (

@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write # para criar a release com o APK
+    env:
+      # cada compilação tem um número de versão maior (exigência da Play Store)
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
@@ -53,19 +56,47 @@ jobs:
         env:
           CI: 1
 
-      - name: Compilar o APK
-        working-directory: android
-        # arm64-v8a cobre praticamente todos os celulares atuais; armeabi-v7a, os mais antigos
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      # Chave própria do app (opcional). Configure em Settings → Secrets and variables → Actions:
+      # DM_UPLOAD_KEYSTORE_BASE64, DM_UPLOAD_STORE_PASSWORD, DM_UPLOAD_KEY_ALIAS, DM_UPLOAD_KEY_PASSWORD.
+      # Sem esses segredos, o app continua assinado com a chave de teste.
+      - name: Preparar a chave de assinatura
+        env:
+          KEYSTORE_B64: ${{ secrets.DM_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+            echo "DM_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
+            echo "::notice::Assinando com a chave própria do Daily Maromba"
+          else
+            echo "::warning::Chave própria não configurada: o app será assinado só para testes (não serve para a Play Store)"
+          fi
 
-      - name: Dar nome ao arquivo
-        run: cp android/app/build/outputs/apk/release/app-release.apk "daily-maromba-${{ github.run_number }}.apk"
+      - name: Compilar o APK (celular) e o AAB (Play Store)
+        working-directory: android
+        env:
+          DM_UPLOAD_STORE_PASSWORD: ${{ secrets.DM_UPLOAD_STORE_PASSWORD }}
+          DM_UPLOAD_KEY_ALIAS: ${{ secrets.DM_UPLOAD_KEY_ALIAS }}
+          DM_UPLOAD_KEY_PASSWORD: ${{ secrets.DM_UPLOAD_KEY_PASSWORD }}
+        # arm64-v8a cobre praticamente todos os celulares atuais; armeabi-v7a, os mais antigos
+        run: ./gradlew assembleRelease bundleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Dar nome aos arquivos
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "daily-maromba-${{ github.run_number }}.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "daily-maromba-${{ github.run_number }}.aab"
 
       - name: Disponibilizar o APK para download
         uses: actions/upload-artifact@v4
         with:
           name: daily-maromba-apk-${{ github.run_number }}
           path: daily-maromba-*.apk
+          retention-days: 30
+
+      - name: Disponibilizar o AAB (para enviar à Play Store)
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-maromba-aab-${{ github.run_number }}
+          path: daily-maromba-*.aab
           retention-days: 30
 
       - name: Publicar o APK na página de downloads (Releases)

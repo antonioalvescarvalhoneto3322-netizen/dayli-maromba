@@ -52,7 +52,7 @@ export const GROUPS: Group[] = [
   { id: 'posterior', name: 'Posterior de perna' },
   { id: 'gluteos', name: 'Glúteos' },
   { id: 'panturrilha', name: 'Panturrilha' },
-  { id: 'abdomen', name: 'Abdômen', future: true },
+  { id: 'abdomen', name: 'Abdômen' },
 ];
 export const GEAR: Record<GearCode, string> = {
   bb: 'Barra', ez: 'Barra W', db: 'Halteres', cb: 'Polia / cabo', mc: 'Máquina', sm: 'Smith', bd: 'Elástico',
@@ -530,3 +530,28 @@ E('flexao-dedos-mola', 'Flexão de dedos com mola', 'antebraco', 'ac', 'gr', 'gr
 E('extensao-punho-halteres', 'Extensão de punhos com halteres', 'antebraco', 'ac', 'db', 'wrist_curl_rev', 'forearm', '', 'Extensores do punho', 'Braquiorradial', 'I', 'Halteres leves e banco',
   ['Sentado, apoie os antebraços nas coxas segurando halteres leves com as palmas para baixo.', 'Deixe os punhos descerem.', 'Estenda os punhos para cima.', 'Desça devagar.'],
   { nota: 'Variação com halteres da rosca de punho inversa: permite trabalhar um lado de cada vez.' });
+
+// ============ ABDÔMEN ============
+E('prancha', 'Prancha', 'abdomen', 'ac', 'bw', 'plank', 'abs', 'delts,glutes', 'Reto e transverso do abdômen', 'Oblíquos, deltoides e glúteos', 'I', 'Peso corporal e colchonete',
+  ['Apoie os antebraços no chão, cotovelos sob os ombros, e as pontas dos pés atrás.', 'Eleve o corpo formando uma linha reta da cabeça aos calcanhares.', 'Contraia o abdômen e os glúteos, sem deixar o quadril cair ou subir.', 'Segure pelo tempo definido e apoie os joelhos para descansar.'],
+  { resp: 'Respire de forma contínua e controlada durante a sustentação; não prenda o ar.', err: ['Deixar o quadril cair e arquear a lombar.', 'Elevar demais o quadril.', 'Prender a respiração.', 'Afundar a cabeça entre os ombros.'] });
+E('abdominal-supra', 'Abdominal supra (crunch)', 'abdomen', 'ac', 'bw', 'crunch', 'abs', '', 'Reto do abdômen', 'Oblíquos', 'I', 'Colchonete',
+  ['Deite-se de barriga para cima com os joelhos flexionados e os pés apoiados.', 'Eleve a cabeça e os ombros do chão, aproximando as costelas do quadril.', 'Mantenha a lombar apoiada no chão.', 'Desça devagar sem relaxar totalmente.']);
+E('abdominal-infra', 'Abdominal infra (elevação de pernas deitado)', 'abdomen', 'ac', 'bw', 'leg_raise', 'abs', 'quads', 'Reto do abdômen (porção inferior)', 'Flexores do quadril', 'I', 'Colchonete',
+  ['Deite-se de barriga para cima, pernas estendidas e mãos ao lado do corpo.', 'Eleve as pernas até ficarem perpendiculares ao chão.', 'Desça devagar sem encostar os pés no chão.', 'Mantenha a lombar apoiada o tempo todo.'],
+  { seg: 'Se a lombar sair do chão, flexione os joelhos ou reduza a amplitude.' });
+E('elevacao-pernas-barra', 'Elevação de pernas na barra', 'abdomen', 'ac', 'bw', 'hanging_raise', 'abs', 'forearm,quads', 'Reto do abdômen', 'Flexores do quadril e do antebraço (pegada)', 'A', 'Barra fixa',
+  ['Pendure-se na barra com os braços estendidos e o corpo parado.', 'Eleve as pernas estendidas (ou os joelhos) até a altura do quadril.', 'Evite balançar o corpo.', 'Desça devagar e com controle.'],
+  { seg: 'Exige pegada e controle do corpo; comece elevando os joelhos flexionados.' });
+E('abdominal-bicicleta', 'Abdominal bicicleta', 'abdomen', 'ac', 'bw', 'bicycle', 'abs', '', 'Oblíquos e reto do abdômen', 'Flexores do quadril', 'M', 'Colchonete',
+  ['Deite-se de barriga para cima com as mãos atrás da cabeça e os ombros um pouco elevados.', 'Leve um joelho em direção ao peito enquanto estende a outra perna.', 'Gire o tronco aproximando o cotovelo oposto do joelho.', 'Alterne os lados de forma contínua e controlada.'],
+  { err: ['Puxar o pescoço com as mãos.', 'Fazer o movimento rápido, sem girar o tronco.', 'Deixar a lombar sair do chão.', 'Prender a respiração.'] });
+E('mountain-climber', 'Mountain climber (escalador)', 'abdomen', 'ac', 'bw', 'mountain', 'abs', 'delts,quads', 'Reto e transverso do abdômen', 'Ombros, flexores do quadril e quadríceps', 'M', 'Peso corporal',
+  ['Fique em posição de prancha alta, mãos sob os ombros e corpo alinhado.', 'Leve um joelho em direção ao peito.', 'Volte a perna e leve o outro joelho, alternando.', 'Mantenha o quadril estável durante todo o exercício.'],
+  { resp: 'Respire de forma ritmada, sem prender o ar.', seg: 'Exercício de ritmo alto: comece devagar e aumente a velocidade só mantendo a postura.' });
+E('abdominal-polia', 'Abdominal na polia (ajoelhado)', 'abdomen', 'a', 'cb', 'cable_crunch', 'abs', '', 'Reto do abdômen', 'Oblíquos', 'M', 'Polia alta com corda',
+  ['Ajoelhe-se de frente para a polia alta segurando a corda ao lado da cabeça.', 'Flexione o tronco levando os cotovelos em direção às coxas.', 'Mantenha o quadril parado: o movimento vem do abdômen.', 'Volte devagar até o tronco ficar ereto.'],
+  { err: ['Sentar sobre os calcanhares para usar o peso do corpo.', 'Puxar com os braços.', 'Usar carga excessiva.', 'Voltar rápido demais.'] });
+E('dead-bug', 'Dead bug', 'abdomen', 'ac', 'bw', 'dead_bug', 'abs', '', 'Transverso e reto do abdômen', 'Oblíquos', 'I', 'Colchonete',
+  ['Deite-se de barriga para cima com os braços estendidos para o teto e os joelhos dobrados a 90°.', 'Estenda um braço para trás e a perna oposta para frente, sem tocar o chão.', 'Mantenha a lombar colada no chão.', 'Volte e alterne os lados.'],
+  { resp: 'Expire ao estender braço e perna e inspire ao voltar.' });
