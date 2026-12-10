@@ -1,10 +1,15 @@
 // @ts-nocheck
 /* Motor de ilustração 2D dos exercícios.
  * Um boneco articulado (cinemática direta + IK de 2 segmentos) desenhado em SVG.
- * Cada "template" descreve a pose inicial (A) e final (B) de um padrão de movimento;
- * o exercício escolhe o template, o equipamento e os músculos destacados.
+ * Cada "template" descreve um padrão de movimento de um destes jeitos:
+ *  - A e B: pose inicial e final (a animação vai e volta entre elas);
+ *  - at(k): pose em cada instante de um ciclo contínuo, k de 0 a 1 (cardio, caminhada);
+ *  - hold: true marca exercícios isométricos (entra na posição, segura e sai).
+ * Ganchos opcionais desenham aparelhos que se mexem junto: back (atrás do corpo), mid (entre o lado
+ * de lá e o lado de cá do corpo) e front (na frente). O exercício escolhe o template, o equipamento
+ * e os músculos destacados.
  * Gera marcação SVG com cores em var(--fig-*); o app troca as variáveis pelas cores do tema
- * (ver Figure.tsx) e desenha com SvgXml do react-native-svg.
+ * (ver Figure.tsx) e desenha com o react-native-svg.
  */
 
 const L = { T: 52, UA: 30, FA: 27, TH: 38, SH: 37, FT: 12, NECK: 5, HEAD: 9 };
@@ -40,6 +45,7 @@ function solve(p) {
     g.shP = add(g.sh, vec(p.t, p.sup || 0));
     g.head = add(g.sh, vec(p.t + (p.hd || 0), L.NECK + L.HEAD));
     g.neck = add(g.sh, vec(p.t + (p.hd || 0), L.NECK));
+    g.hu = vec(p.t + (p.hd || 0)); // eixo da cabeça (para o cabelo)
   };
   tor();
   const rel = (a, side) => (front ? (p.t - 180) + side * a : a);
@@ -112,11 +118,14 @@ function solve(p) {
 }
 
 // ---------- interpolação de parâmetros ----------
+// Valor padrão dos ajustes de comprimento e de ombro/cabeça. Sem isso, quando só a pose B tinha, por exemplo,
+// uaL: 0.55, a pose A herdava o braço encurtado de B (o crucifixo começava com os braços curtos).
+const MIX_DEFAULT = { tL: 1, uaL: 1, faL: 1, thL: 1, shL: 1, uaL2: 1, faL2: 1, thL2: 1, shL2: 1, sup: 0, hd: 0 };
 function mix(A, B, k) {
   const o = {};
   const keys = new Set([...Object.keys(A), ...Object.keys(B)]);
   for (const key of keys) {
-    const a = A[key], b = B[key];
+    const a = A[key] ?? MIX_DEFAULT[key], b = B[key] ?? MIX_DEFAULT[key];
     if (a == null) o[key] = b;
     else if (b == null) o[key] = a;
     else if (typeof a === 'number') o[key] = lerp(a, b, k);
@@ -156,12 +165,49 @@ const FRONT_SHAPES = {
 };
 
 // ---------- desenho ----------
-const W = { torso: 21, ua: 10, fa: 8.5, th: 14, sh: 11, foot: 6 };
+// larguras dos segmentos: [perto do tronco, na ponta] (membros afunilados, mais parecidos com o corpo)
+const W = { hip: 19.5, chest: 22.5, fhip: 27, fchest: 31, ua: [11, 8.6], fa: [9, 7], th: [15.6, 12.2], sh: [12, 8.4], foot: 6.4 };
+const OL = 2.6; // contorno
 const f = (n) => Math.round(n * 10) / 10;
 const line = (a, b, w, c, extra = '') =>
   `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
-const circ = (p, r, fill, extra = '') => `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${r}" fill="${fill}" ${extra}/>`;
+const circ = (p, r, fill, extra = '') => `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(r)}" fill="${fill}" ${extra}/>`;
 const at = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+
+/** Segmento com pontas arredondadas e largura variando de w1 (em a) para w2 (em b). */
+function capsule(a, b, w1, w2, fill) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy);
+  const r1 = w1 / 2, r2 = w2 / 2;
+  if (len < 0.01) return circ(a, Math.max(r1, r2), fill);
+  const nx = -dy / len, ny = dx / len;
+  const a1 = [a[0] + nx * r1, a[1] + ny * r1], a2 = [a[0] - nx * r1, a[1] - ny * r1];
+  const b1 = [b[0] + nx * r2, b[1] + ny * r2], b2 = [b[0] - nx * r2, b[1] - ny * r2];
+  return `<path d="M${f(a1[0])} ${f(a1[1])}L${f(b1[0])} ${f(b1[1])}A${f(r2)} ${f(r2)} 0 0 0 ${f(b2[0])} ${f(b2[1])}` +
+    `L${f(a2[0])} ${f(a2[1])}A${f(r1)} ${f(r1)} 0 0 0 ${f(a1[0])} ${f(a1[1])}Z" fill="${fill}"/>`;
+}
+/** Cabelo curto: arco por cima e por trás da cabeça (de frente: só por cima). */
+function hairSVG(g, C) {
+  const hu = g.hu, hn = [-hu[1], hu[0]];
+  const R = L.HEAD - 1.2;
+  const p = (deg) => {
+    const a = rad(deg);
+    return add(g.head, [R * (Math.cos(a) * hu[0] - Math.sin(a) * hn[0]), R * (Math.cos(a) * hu[1] - Math.sin(a) * hn[1])]);
+  };
+  const [a, b] = g.front ? [-62, 62] : [-40, 118];
+  const p1 = p(a), p2 = p(b);
+  return `<path d="M${f(p1[0])} ${f(p1[1])}A${R} ${R} 0 0 0 ${f(p2[0])} ${f(p2[1])}" stroke="${C.hair}" stroke-width="4.4" stroke-linecap="round" fill="none"/>`;
+}
+
+/** Sombra no chão, sob as partes do corpo que estão perto do piso. */
+function shadowSVG(g, C) {
+  const pts = [g.leg1.ankle, g.leg1.toe, g.leg2.ankle, g.leg2.toe, g.leg1.knee, g.leg2.knee, g.hip, g.sh, g.head, g.arm1.hand, g.arm2.hand, g.arm1.elbow];
+  const near = pts.filter((q) => q[1] > FLOOR - 15 && q[1] < FLOOR + 8);
+  if (!near.length) return '';
+  const xs = near.map((q) => q[0]);
+  const mn = Math.min(...xs), mx = Math.max(...xs);
+  return `<ellipse cx="${f((mn + mx) / 2)}" cy="${FLOOR + 1}" rx="${f(Math.max(13, (mx - mn) / 2 + 9))}" ry="3.4" fill="${C.shadow}"/>`;
+}
 
 function segEnds(g, seg, which) {
   const arm = which === 2 ? g.arm2 : g.arm1, lg = which === 2 ? g.leg2 : g.leg1;
@@ -207,18 +253,19 @@ function drawBody(g, opt) {
   };
   const drawLeg = (lg, skin, which) => {
     let s = '';
-    s += line(lg.base, lg.knee, W.th + 2.4, C.outline) + line(lg.knee, lg.ankle, W.sh + 2.4, C.outline) + line(lg.ankle, lg.toe, W.foot + 2.4, C.outline);
-    s += line(lg.knee, lg.ankle, W.sh, skin) + line(lg.ankle, lg.toe, W.foot, C.shoe);
-    s += line(lg.base, lg.knee, W.th, skin);
-    s += line(lg.base, at(lg.base, lg.knee, 0.5), W.th, C.shorts);
+    s += capsule(lg.base, lg.knee, W.th[0] + OL, W.th[1] + OL, C.outline) + capsule(lg.knee, lg.ankle, W.sh[0] + OL, W.sh[1] + OL, C.outline) +
+      line(lg.ankle, lg.toe, W.foot + OL, C.outline);
+    s += capsule(lg.knee, lg.ankle, W.sh[0], W.sh[1], skin) + line(lg.ankle, lg.toe, W.foot, C.shoe);
+    s += capsule(lg.base, lg.knee, W.th[0], W.th[1], skin);
+    s += capsule(lg.base, at(lg.base, lg.knee, 0.42), W.th[0] + 0.5, lerp(W.th[0], W.th[1], 0.42) + 0.5, C.shorts);
     s += limbMuscles(which, ['th', 'sh']);
     return s;
   };
   const drawArm = (arm, skin, which) => {
     let s = '';
-    s += line(arm.base, arm.elbow, W.ua + 2.4, C.outline) + line(arm.elbow, arm.hand, W.fa + 2.4, C.outline);
-    s += line(arm.base, arm.elbow, W.ua, skin) + line(arm.elbow, arm.hand, W.fa, skin);
-    s += line(arm.base, at(arm.base, arm.elbow, 0.3), W.ua, C.shirt);
+    s += capsule(arm.base, arm.elbow, W.ua[0] + OL, W.ua[1] + OL, C.outline) + capsule(arm.elbow, arm.hand, W.fa[0] + OL, W.fa[1] + OL, C.outline);
+    s += capsule(arm.base, arm.elbow, W.ua[0], W.ua[1], skin) + capsule(arm.elbow, arm.hand, W.fa[0], W.fa[1], skin);
+    s += capsule(arm.base, at(arm.base, arm.elbow, 0.32), W.ua[0] + 0.5, lerp(W.ua[0], W.ua[1], 0.32) + 0.5, C.shirt);
     s += limbMuscles(which, ['ua', 'fa']);
     if (arm.hasGrip) s += line(arm.hand, arm.grip, 7.4, C.outline) + line(arm.hand, arm.grip, 5, skin);
     s += circ(arm.grip, 4.2, skin, `stroke="${C.outline}" stroke-width="1.2"`);
@@ -226,17 +273,18 @@ function drawBody(g, opt) {
   };
   const torso = () => {
     let s = '';
-    const tw = g.front ? 30 : W.torso;
-    s += line(g.neck, g.head, 7, C.outline) + line(g.neck, g.head, 4.6, C.skin);
-    s += line(g.hip, g.sh, tw + 2.4, C.outline);
-    s += line(g.hip, g.sh, tw, C.shirt);
+    const w1 = g.front ? W.fhip : W.hip, w2 = g.front ? W.fchest : W.chest;
+    s += line(g.neck, g.head, 7.4, C.outline) + line(g.neck, g.head, 4.8, C.skin);
+    s += capsule(g.hip, g.sh, w1 + OL, w2 + OL, C.outline);
+    s += capsule(g.hip, g.sh, w1, w2, C.shirt);
     // shorts na pelve
-    s += line(g.hip, at(g.hip, g.sh, 0.1), tw, C.shorts);
+    s += capsule(g.hip, at(g.hip, g.sh, 0.12), w1 + 0.4, lerp(w1, w2, 0.12) + 0.4, C.shorts);
     let m = '';
     for (const k of sec) if ((g.front && FRONT_SHAPES[k] ? FRONT_SHAPES : MUSCLE_SHAPES)[k]?.[0] === 'torso' || (g.front && k === 'abductors')) m += muscleSVG(g, k, C.sec, 1);
     for (const k of prim) if ((g.front && FRONT_SHAPES[k] ? FRONT_SHAPES : MUSCLE_SHAPES)[k]?.[0] === 'torso' || (g.front && k === 'abductors')) m += muscleSVG(g, k, C.prim, 1);
     s += m;
     s += circ(g.head, L.HEAD, C.skin, `stroke="${C.outline}" stroke-width="1.4"`);
+    s += hairSVG(g, C);
     // rosto: indicação de direção
     if (!g.front) {
       const eye = add(g.head, add(vec(opt.tAngle + 0, 0), [g.n[0] * 4.5, g.n[1] * 4.5]));
@@ -259,7 +307,7 @@ function drawBody(g, opt) {
 }
 
 // ---------- equipamento na mão / corpo ----------
-function gearSVG(g, gear, attach, C, tpl) {
+function gearSVG(g, gear, attach, C, tpl, k = 1) {
   const hands = [g.arm1.grip];
   if (g.arm2 !== g.arm1) hands.push(g.arm2.grip);
   const pts = attach === 'back' ? [add(g.shP, [g.n[0] * -9 + g.u[0] * -1, g.n[1] * -9 + g.u[1] * -1])]
@@ -272,10 +320,21 @@ function gearSVG(g, gear, attach, C, tpl) {
   for (const p of pts) {
     if (gear === 'bb' || gear === 'sm') s += plate(p, 14);
     else if (gear === 'ez') s += plate(p, 11.5);
-    else if (gear === 'db') s += `<rect x="${f(p[0] - 8)}" y="${f(p[1] - 4.5)}" width="16" height="9" rx="3" fill="${C.metal}"/>` + `<rect x="${f(p[0] - 9.5)}" y="${f(p[1] - 6)}" width="5" height="12" rx="2" fill="${C.plate}" stroke="${C.metal}" stroke-width="1"/><rect x="${f(p[0] + 4.5)}" y="${f(p[1] - 6)}" width="5" height="12" rx="2" fill="${C.plate}" stroke="${C.metal}" stroke-width="1"/>`;
+    else if (gear === 'db' && tpl.vdb) {
+      // halter em pé, seguro pela cabeça de cima com as duas mãos (remada cavalinho com halter)
+      s += `<rect x="${f(p[0] - 2.6)}" y="${f(p[1] - 3)}" width="5.2" height="20" rx="2" fill="${C.metal}"/>` +
+        `<rect x="${f(p[0] - 8)}" y="${f(p[1] - 6)}" width="16" height="6" rx="2" fill="${C.plate}" stroke="${C.metal}" stroke-width="1"/>` +
+        `<rect x="${f(p[0] - 8)}" y="${f(p[1] + 14)}" width="16" height="6" rx="2" fill="${C.plate}" stroke="${C.metal}" stroke-width="1"/>`;
+      break;
+    } else if (gear === 'db') s += `<rect x="${f(p[0] - 8)}" y="${f(p[1] - 4.5)}" width="16" height="9" rx="3" fill="${C.metal}"/>` + `<rect x="${f(p[0] - 9.5)}" y="${f(p[1] - 6)}" width="5" height="12" rx="2" fill="${C.plate}" stroke="${C.metal}" stroke-width="1"/><rect x="${f(p[0] + 4.5)}" y="${f(p[1] - 6)}" width="5" height="12" rx="2" fill="${C.plate}" stroke="${C.metal}" stroke-width="1"/>`;
     else if (gear === 'bt') s += `<rect x="${f(p[0] - 3.5)}" y="${f(p[1] - 9)}" width="7" height="16" rx="2.5" fill="${C.band2}" opacity=".85"/>`;
     else if (gear === 'pl') s += circ([p[0], p[1] + 6], 11, C.plate, `stroke="${C.metal}" stroke-width="2"`) + circ([p[0], p[1] + 6], 3, C.metal);
-    else if (gear === 'gr') s += `<path d="M${f(p[0] - 2)} ${f(p[1] - 10)} L${f(p[0] + 1)} ${f(p[1] + 2)} L${f(p[0] + 7)} ${f(p[1] - 9)}" stroke="${C.metal}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    else if (gear === 'gr') {
+      // hand grip: as hastes fecham conforme a mão aperta
+      const open = lerp(7, 1.2, k);
+      s += `<path d="M${f(p[0] - 1 - open)} ${f(p[1] + 9)} L${f(p[0])} ${f(p[1] - 8)} L${f(p[0] + 1 + open)} ${f(p[1] + 9)}" stroke="${C.metal}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
+        circ([p[0], p[1] - 9], 2.6, 'none', `stroke="${C.metal}" stroke-width="1.6"`);
+    }
     else if (gear === 'bp') s += `<rect x="${f(p[0] - 9)}" y="${f(p[1] - 10)}" width="18" height="20" rx="5" fill="${C.pack}" stroke="${C.outline}" stroke-width="1.2"/>`;
     if (attach !== 'hands' && attach) break;
   }
@@ -328,8 +387,9 @@ const TPL = {
   concentration: {
     A: SE({ t: 140, ua: 4, fa: 6, footAt: [132, 174] }), B: SE({ t: 140, ua: 4, fa: 150, footAt: [132, 174] }), track: 'hand', props: seat,
   },
+  // as duas poses usam alvo para a mão (antes a final usava ângulos e a interpolação mantinha o alvo da inicial: o braço não subia)
   preacher: {
-    A: SE({ t: 172, x: 86, handAt: [148, 128], eb: 1, uaL: 1 }), B: SE({ t: 172, x: 86, ua: 58, fa: 168 }), track: 'hand',
+    A: SE({ t: 172, x: 86, handAt: [148, 128], eb: -1 }), B: SE({ t: 172, x: 86, handAt: [118, 72], eb: -1 }), track: 'hand',
     props: [...seat, { l: [104, 92, 132, 118], w: 7 }, { r: [125, 118, 6, 59] }],
   },
   spider: {
@@ -462,10 +522,11 @@ const TPL = {
     B: S({ x: 100, y: 84, t: 178, ua: 160, fa: 170, footAt: [104, 160], footAt2: [100, 158], ft: 40 }),
     track: 'hip',
   },
+  // isométrico: desce encostado na parede e segura
   wallsit: {
-    A: S({ x: 62, y: 130, t: 180, ua: 88, fa: 90, footAt: [104, 174], footAt2: [100, 174] }),
-    B: S({ x: 62, y: 130, t: 180, ua: 92, fa: 92, footAt: [104, 174], footAt2: [100, 174] }),
-    track: null, props: [{ r: [40, 20, 9, 157] }],
+    A: S({ x: 61, y: 100, t: 180, ua: 6, fa: 8, footAt: [80, 174], footAt2: [76, 174] }),
+    B: S({ x: 62, y: 130, t: 180, ua: 90, fa: 90, footAt: [104, 174], footAt2: [100, 174] }),
+    track: null, hold: true, props: [{ r: [40, 20, 9, 157] }],
   },
   legpress: {
     A: { x: 72, y: 142, t: 238, ua: 340, fa: 20, footAt: [150, 92], kb: -1, ft: 180 },
@@ -560,7 +621,7 @@ const TPL = {
     A: S({ t: 178, handAt: [152, 52], eb: 1, footAt2: [92, 174] }), B: S({ t: 182, handAt: [110, 38], eb: -1, footAt2: [92, 174] }),
     track: 'hand', pull: [176, 46], props: [column(180)],
   },
-  shrug: { A: S({ ua: 2, fa: 2, sup: 0 }), B: S({ ua: 2, fa: 2, sup: 7 }), track: null },
+  shrug: { A: S({ ua: 2, fa: 2, sup: 0 }), B: S({ ua: 2, fa: 2, sup: 9 }), track: null },
   pulldown: {
     A: SE({ x: 88, handAt: [94, 18], eb: -1, footAt: [124, 174] }), B: SE({ x: 88, t: 172, handAt: [100, 70], eb: -1, footAt: [124, 174] }),
     track: 'hand', pull: [94, 6], props: [...seat, { r: [104, 118, 18, 7], rx: 3 }, column(60)], lpbar: true,
@@ -570,10 +631,11 @@ const TPL = {
     B: { anchor: 'knee', ax: 104, ay: 170, t: 172, th: 0, sh: -90, ft: -90, handAt: [110, 92], eb: -1 },
     track: 'hand', pull: [104, 8], props: [{ r: [60, 4, 90, 6] }],
   },
+  // barra alta e joelhos dobrados para trás: pendurado, o corpo não atravessa o chão (o piso fica fora do quadro)
   pullup: {
-    A: { x: 98, y: 146, t: 180, handAt: [100, 36], eb: -1, th: 14, sh: -20, ft: 60 },
-    B: { x: 96, y: 110, t: 172, handAt: [100, 36], eb: -1, th: 18, sh: -24, ft: 60 },
-    track: 'head', props: [{ l: [40, 36, 160, 36], w: 4, c: 'metal' }, { r: [40, 36, 5, 141] }, { r: [155, 36, 5, 141] }],
+    A: { x: 98, y: 120, t: 180, handAt: [100, 12], eb: -1, th: 12, sh: -96, ft: 0 },
+    B: { x: 96, y: 84, t: 172, handAt: [100, 12], eb: -1, th: 16, sh: -96, ft: 0 },
+    track: 'head', noFloor: true, props: [{ l: [40, 12, 160, 12], w: 4, c: 'metal' }, { r: [40, 12, 5, 188] }, { r: [155, 12, 5, 188] }],
   },
   straight_pd: {
     A: S({ t: 166, ua: 148, fa: 150 }), B: S({ t: 166, ua: 6, fa: 4 }), track: 'hand', pull: [162, 18], props: [column(168)],
@@ -702,7 +764,7 @@ TPL.lunge_smith = Object.assign({}, TPL.lunge, { attach: 'back', A: Object.assig
 TPL.calf_machine = Object.assign({}, TPL.calf_stand, { props: [{ r: [104, 168, 30, 9] }], shoulderPad: true });
 TPL.calf_smith = Object.assign({}, TPL.calf_stand, { attach: 'back', A: Object.assign({}, TPL.calf_stand.A, { handT: [-4, -11], eb: -1 }), B: Object.assign({}, TPL.calf_stand.B, { handT: [-4, -11], eb: -1 }), props: [{ r: [104, 168, 30, 9] }, { l: [88, 10, 88, 177], w: 3, c: 'metal' }] });
 TPL.calf_hack = Object.assign({}, TPL.calf_stand, { props: [{ r: [104, 168, 30, 9] }, { l: [72, 176, 92, 26], w: 3, c: 'metal' }], shoulderPad: true });
-TPL.calf_iso = Object.assign({}, TPL.calf_stand, { A: TPL.calf_stand.B, track: null });
+TPL.calf_iso = Object.assign({}, TPL.calf_stand, { track: null, hold: true });
 TPL.fly_floor = Object.assign({}, TPL.fly, { props: [] });
 TPL.overhead_one = { A: S({ ua: 176, fa: -12, ua2: 30, fa2: 80 }), B: S({ ua: 176, fa: 178, ua2: 30, fa2: 80 }), track: 'hand' };
 TPL.goodmorning_bw = TPL.goodmorning;
@@ -738,12 +800,29 @@ TPL.wrist_curl = {
 TPL.wrist_curl_rev = Object.assign({}, TPL.wrist_curl, {
   A: SE({ t: 140, ua: 0, fa: 90, hw: -55, footAt: [128, 174] }), B: SE({ t: 140, ua: 0, fa: 90, hw: 25, footAt: [128, 174] }),
 });
+// caminhada no lugar, com os halteres pendurados ao lado do corpo
 TPL.farmer = {
-  A: S({ ua: 2, fa: 2, footAt: [118, 174], footAt2: [84, 174], ft2: 60 }),
-  B: S({ ua: -2, fa: -2, footAt: [84, 174], footAt2: [118, 174], ft: 60, ft2: 90 }), track: null,
+  at: (k) => {
+    const p1 = stridePos(k, 117, 83, 174, 9), p2 = stridePos(k + 0.5, 117, 83, 174, 9);
+    const sw = Math.cos(TAU * k);
+    return {
+      x: 100, y: 100 - 1.2 * Math.cos(TAU * 2 * (k - 0.3)), t: 180, footAt: [p1.x, p1.y], footAt2: [p2.x, p2.y], kb: 1, kb2: 1,
+      ft: p1.ft, ft2: p2.ft, ua: -4 * sw, fa: -4 * sw, ua2: 4 * sw, fa2: 4 * sw,
+    };
+  },
+  period: 1300, track: null,
 };
-TPL.plate_pinch = { A: S({ ua: 2, fa: 2 }), B: S({ ua: 2, fa: 2 }), track: null };
-TPL.dead_hang = { A: TPL.pullup.A, B: TPL.pullup.A, track: null, props: TPL.pullup.props };
+// isométrico: pega as anilhas no chão, fica em pé e segura
+TPL.plate_pinch = {
+  A: { x: 80, y: 132, t: 125, ua: 0, fa: 0, footAt: [106, 174], footAt2: [100, 174], kb: 1, kb2: 1, ft: 90 },
+  B: S({ ua: 2, fa: 2 }), track: null, hold: true,
+};
+// isométrico: pendurado, encaixa os ombros (suspensão ativa) e segura
+TPL.dead_hang = {
+  A: { x: 98, y: 124, t: 180, handAt: [100, 12], eb: -1, th: 10, sh: -94, ft: 0 },
+  B: { x: 98, y: 118, t: 178, handAt: [100, 12], eb: -1, th: 14, sh: -96, ft: 0 },
+  track: null, hold: true, noFloor: true, props: TPL.pullup.props,
+};
 TPL.gripper = { A: S({ ua: 8, fa: 100, hw: 0 }), B: S({ ua: 8, fa: 104, hw: 10 }), track: null };
 // abdômen (usado nos exercícios criados pela pessoa)
 TPL.crunch = {
@@ -751,10 +830,11 @@ TPL.crunch = {
   B: { x: 110, y: 166, t: 236, ua: 70, fa: 74, footAt: [146, 174], kb: 1, ft: 90 }, track: 'head',
 };
 // abdômen (catálogo)
+// isométrico: deitado apoiado nos antebraços, sobe o corpo alinhado e segura (cotovelos sob os ombros)
 TPL.plank = {
-  A: { anchor: 'toe', ax: 22, ay: 176, t: 104, th: 284, sh: 284, ft: 14, handAt: [172, 174], eb: -1 },
-  B: { anchor: 'toe', ax: 22, ay: 176, t: 103, th: 283, sh: 283, ft: 14, handAt: [172, 174], eb: -1 },
-  track: null,
+  A: { x: 94, y: 166, t: 117, th: 268, sh: 268, ft: 10, ua: 0, fa: 90 },
+  B: { x: 96, y: 151, t: 100, th: 280, sh: 280, ft: 10, ua: 0, fa: 90 },
+  track: null, hold: true,
 };
 TPL.leg_raise = {
   A: { x: 104, y: 166, t: 270, ua: 90, fa: 90, th: 92, sh: 92, ft: 178 },
@@ -762,19 +842,27 @@ TPL.leg_raise = {
   track: 'ankle',
 };
 TPL.hanging_raise = {
-  A: { x: 98, y: 146, t: 180, handAt: [100, 36], eb: -1, th: 4, sh: 0, ft: 80 },
-  B: { x: 98, y: 146, t: 176, handAt: [100, 36], eb: -1, th: 92, sh: 92, ft: 170 },
-  track: 'ankle', props: TPL.pullup.props,
+  A: { x: 98, y: 120, t: 180, handAt: [100, 12], eb: -1, th: 8, sh: 4, ft: 84 },
+  B: { x: 98, y: 120, t: 176, handAt: [100, 12], eb: -1, th: 92, sh: 92, ft: 170 },
+  track: 'ankle', noFloor: true, props: TPL.pullup.props,
 };
 TPL.bicycle = {
   A: { x: 112, y: 166, t: 242, handT: [8, -2], eb: 1, th: 205, sh: 80, ft: 170, th2: 100, sh2: 100, ft2: 190 },
   B: { x: 112, y: 166, t: 242, handT: [8, -2], eb: 1, th: 100, sh: 100, ft: 190, th2: 205, sh2: 80, ft2: 170 },
   track: 'knee',
 };
+// as pernas alternam sem parar; a coxa passa por baixo do corpo (288° → 436°, isto é, 76° depois de uma volta)
 TPL.mountain = {
-  A: { anchor: 'toe', ax: 30, ay: 176, t: 108, th: 288, sh: 288, ft: 22, th2: 288, sh2: 288, ft2: 22, handAt: [138, 174], eb: -1 },
-  B: { anchor: 'toe', ax: 30, ay: 176, t: 108, th: 288, sh: 288, ft: 22, th2: 76, sh2: -78, ft2: 10, handAt: [138, 174], eb: -1 },
-  track: null,
+  at: (k) => {
+    const leg = (ph) => {
+      const s = (1 - Math.cos(TAU * ph)) / 2;
+      return { th: lerp(288, 436, s), sh: lerp(288, 282, s), ft: lerp(22, 10, s) };
+    };
+    const l1 = leg(k), l2 = leg(k + 0.5);
+    // o quadril sobe um pouco quando uma coxa passa na vertical, para o joelho não raspar o chão
+    return { x: 96.8, y: 141.7 - 7 * Math.abs(Math.sin(TAU * k)), t: 108, th: l1.th, sh: l1.sh, ft: l1.ft, th2: l2.th, sh2: l2.sh, ft2: l2.ft, handAt: [138, 174], eb: -1 };
+  },
+  period: 950, track: null,
 };
 TPL.cable_crunch = {
   A: { anchor: 'knee', ax: 92, ay: 172, t: 176, th: 0, sh: -90, ft: -90, handT: [6, 9], eb: 1 },
@@ -786,11 +874,215 @@ TPL.dead_bug = {
   B: { x: 108, y: 166, t: 270, ua: 182, fa: 182, th: 100, sh: 100, ft: 188, ua2: 262, fa2: 262, th2: 182, sh2: 92, ft2: 178 },
   track: 'ankle',
 };
+// isométrico: sobe até 90° e segura
+TPL.curl_iso = { A: S({ ua: 4, fa: 12 }), B: S({ ua: 6, fa: 90 }), track: null, hold: true, pull: [104, 174] };
+
+// ---------- movimentos em ciclo ----------
+const TAU = Math.PI * 2;
+const frac = (x) => x - Math.floor(x);
+const smooth01 = (x) => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, x)))) / 2;
+
+/** Tornozelo numa passada no lugar. No apoio, o pé vai para trás junto com o chão (ou a lona da esteira);
+ * no fim do apoio o calcanhar sobe; no balanço, o pé volta pelo ar. */
+function stridePos(ph, xf, xb, y, lift, stance = 0.6) {
+  ph = frac(ph);
+  if (ph < stance) {
+    const s = ph / stance;
+    const push = s > 0.78 ? (s - 0.78) / 0.22 : 0;
+    return { x: lerp(xf, xb, s), y: y - 4 * push, ft: s < 0.12 ? lerp(80, 90, s / 0.12) : 90 + 26 * push };
+  }
+  const s = (ph - stance) / (1 - stance);
+  return { x: lerp(xb, xf, smooth01(s)), y: y - 4 * (1 - s) - lift * Math.sin(Math.PI * s), ft: lerp(116, 80, smooth01(s)) };
+}
+const rect = (x, y, w, h, fill, rx = 2, extra = '') => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${rx}" fill="${fill}" ${extra}/>`;
+
+// ---------- costas ----------
+// puxada alta na máquina articulada: pegadores na ponta de uma alavanca; as anilhas sobem do outro lado do eixo
+TPL.pulldown_machine = {
+  A: SE({ x: 88, t: 180, handAt: [102, 24], eb: -1, footAt: [124, 174] }),
+  B: SE({ x: 88, t: 186, handAt: [106, 78], eb: -1, footAt: [124, 174] }),
+  track: 'hand', pad: 'knee',
+  props: [...seat, { r: [50, 22, 8, 155], op: 0.55 }, { l: [54, 26, 70, 30], w: 6 }],
+  back: (g, k, C) => {
+    const P = [68, 30], H = g.arm1.hand;
+    const horn = [P[0] - (H[0] - P[0]) * 0.22, P[1] - (H[1] - P[1]) * 0.22];
+    return line(horn, H, 4.5, C.metal) + circ(horn, 9.5, C.plate, `stroke="${C.metal}" stroke-width="2"`) + circ(horn, 2.6, C.metal) + circ(P, 3.6, C.metal);
+  },
+};
+// apoio de peito das remadas sentadas
+const chestPad = [{ r: [104, 74, 9, 40], rx: 4, fill: 'pad' }, { r: [107, 112, 4, 26] }];
+// remada na máquina com pilha de placas: o cabo passa pela roldana e as placas sobem ao puxar
+TPL.row_machine_chest = {
+  A: SE({ t: 174, handT: [-2, 54], eb: -1 }),
+  B: SE({ t: 179, handT: [-26, 12], eb: -1 }),
+  track: 'hand',
+  props: [...seat, ...chestPad, { r: [160, 30, 26, 147], op: 0.45 }],
+  back: (g, k, C) => {
+    const H = g.arm1.hand, pul = [172, 84], lift = 16 * k;
+    let s = line(H, pul, 1.7, C.metal) + line([176, 86], [176, 134 - lift], 1.7, C.metal);
+    for (let i = 0; i < 6; i++) s += rect(165, 136 + i * 7 - (i < 3 ? lift : 0), 22, 5.5, C.plate, 1.5, `stroke="${C.metal}" stroke-width="1"`);
+    return s + circ(pul, 4.5, C.equip, `stroke="${C.metal}" stroke-width="1.6"`);
+  },
+};
+// remada articulada: alavanca presa embaixo, na frente, com anilha no meio
+TPL.row_machine = {
+  A: SE({ t: 174, handT: [-2, 54], eb: -1 }),
+  B: SE({ t: 179, handT: [-26, 12], eb: -1 }),
+  track: 'hand',
+  props: [...seat, ...chestPad, { r: [138, 168, 30, 9], rx: 3 }],
+  back: (g, k, C) => {
+    const P = [152, 166], H = g.arm1.hand, horn = at(P, H, 0.42);
+    return line(P, H, 4.5, C.metal) + circ(horn, 11, C.plate, `stroke="${C.metal}" stroke-width="2"`) + circ(horn, 3, C.metal) + circ(P, 4, C.metal);
+  },
+};
+// cavalinho com halter: mesma postura do cavalinho com barra, com um halter em pé seguro com as duas mãos
+TPL.row_tbar_db = { A: TPL.row_tbar.A, B: TPL.row_tbar.B, track: 'hand', vdb: true };
+
+// ---------- peito ----------
+// voador (crucifixo na máquina), visto de frente: os braços quase estendidos fecham à frente do peito.
+// Na vista de frente, o braço que vem para a frente "encurta"; comprimento negativo = passou para o outro lado.
+TPL.fly_machine = {
+  A: { view: 'front', x: 100, y: 126, t: 180, ua: 94, fa: 100, th: 10, sh: 0, thL: 0.55 },
+  B: { view: 'front', x: 100, y: 126, t: 180, ua: 92, fa: 96, uaL: -0.14, faL: -0.24, th: 10, sh: 0, thL: 0.55 },
+  track: 'hand',
+  props: [{ r: [84, 52, 32, 78], rx: 6, op: 0.6 }, { r: [78, 130, 44, 7] }, { r: [96, 137, 8, 40] }],
+  back: (g, k, C) => [[g.arm1, 114], [g.arm2, 86]].map(([a, px]) =>
+    line([px, 48], add(a.grip, [0, -9]), 4, C.metal) + circ([px, 48], 3.4, C.metal) + line(add(a.grip, [0, -9]), add(a.grip, [0, 9]), 4.6, C.metal)).join(''),
+};
+
+// ---------- abdômen ----------
+// banco inclinado: cabeça na parte alta, pernas para baixo; as pernas sobem até passar da perpendicular
+TPL.leg_raise_incline = {
+  A: { x: 111.4, y: 112.6, t: 247.4, handAt: [40, 90], eb: 1, th: 67.4, sh: 67.4, ft: 157.4 },
+  B: { x: 111.4, y: 112.6, t: 247.4, handAt: [40, 90], eb: 1, th: 166, sh: 166, ft: 256 },
+  track: 'ankle', props: [{ l: [36, 96, 162, 149], w: 8 }, { r: [46, 101, 6, 76] }, { r: [149, 150, 6, 27] }, { c: [36, 90, 4.6] }],
+};
+// o contrário: banco declinado, cabeça na parte baixa e pés presos no alto; quem sobe é o tronco
+TPL.situp_decline = {
+  A: { x: 114.6, y: 102.8, t: 292.9, handT: [-14, 12], eb: 1, footAt: [158, 128], kb: 1, ft: 66 },
+  B: { x: 114.6, y: 102.8, t: 206, handT: [-14, 12], eb: 1, footAt: [158, 128], kb: 1, ft: 66 },
+  track: 'head',
+  props: [{ l: [34, 152, 136, 109], w: 8 }, { r: [38, 156, 6, 21] }, { r: [127, 113, 7, 64] }, { l: [131, 124, 162, 138], w: 5 }],
+  front: (g, k, C) => circ([164, 123], 6, C.pad, `stroke="${C.metal}" stroke-width="1.2"`),
+};
+
+// ---------- cardio ----------
+// esteira: caminhada no lugar; a lona (com as marcas) corre para trás na mesma velocidade do pé apoiado
+const BELT = 165, TM_F = 120, TM_B = 76;
+const TM_GAP = (TM_F - TM_B) / 0.6 / 5; // a lona anda 5 marcas por ciclo: a animação emenda sem pulo
+TPL.treadmill = {
+  at: (k) => {
+    const p1 = stridePos(k, TM_F, TM_B, BELT - 3, 12), p2 = stridePos(k + 0.5, TM_F, TM_B, BELT - 3, 12);
+    const sw = Math.cos(TAU * k);
+    return {
+      x: 98, y: 91.5 - 1.4 * Math.cos(TAU * 2 * (k - 0.3)), t: 175,
+      footAt: [p1.x, p1.y], footAt2: [p2.x, p2.y], kb: 1, kb2: 1, ft: p1.ft, ft2: p2.ft,
+      ua: -30 * sw, fa: -30 * sw + 80, ua2: 30 * sw, fa2: 30 * sw + 80,
+    };
+  },
+  period: 1150, track: 'ankle', shadow: false,
+  props: [
+    { r: [26, 171, 140, 6], rx: 3 }, { r: [146, 156, 24, 17], rx: 5 },
+    { l: [160, 160, 152, 78], w: 6 }, { r: [136, 66, 32, 15], rx: 4 }, { r: [140, 69, 24, 8], rx: 2, fill: 'screen' },
+    { l: [154, 98, 128, 101], w: 4, c: 'metal' },
+  ],
+  back: (g, k, C) => {
+    let s = rect(28, BELT, 128, 7, C.belt, 3.5);
+    const off = frac(5 * k) * TM_GAP;
+    for (let i = 0; i < 10; i++) {
+      const x = 36 + i * TM_GAP - off;
+      if (x > 32 && x < 150) s += line([x, BELT + 2.2], [x + 6, BELT + 2.2], 1.4, C.metal, 'opacity=".55"');
+    }
+    return s;
+  },
+};
+// bike: pedalada contínua; o pé acompanha o pedal, um pouco atrás dele (o pedal fica sob a planta do pé)
+const BK = { cx: 113, cy: 150, r: 13 };
+const pedalAt = (a) => [BK.cx + BK.r * Math.cos(a), BK.cy + BK.r * Math.sin(a)];
+const pedalSVG = (p, C) => rect(p[0] - 6, p[1] - 1.8, 12, 3.6, C.metal, 1.5);
+TPL.bike = {
+  at: (k) => {
+    const a1 = TAU * k, a2 = a1 + Math.PI;
+    const p1 = pedalAt(a1), p2 = pedalAt(a2);
+    return {
+      x: 87, y: 96, t: 154,
+      footAt: [p1[0] - 6, p1[1] - 3.5], footAt2: [p2[0] - 6, p2[1] - 3.5], kb: 1, kb2: 1,
+      ft: 96 + 12 * Math.sin(a1), ft2: 96 + 12 * Math.sin(a2),
+      handAt: [139, 87], handAt2: [137, 88], eb: -1, eb2: -1,
+    };
+  },
+  period: 1000, track: 'ankle', shadow: false,
+  props: [
+    { l: [62, 174, 164, 174], w: 5 }, { l: [104, 150, 80, 174], w: 5 }, { l: [146, 150, 152, 174], w: 5 },
+    { r: [75, 102, 24, 6], rx: 3, fill: 'pad' }, { r: [138, 76, 16, 10], rx: 2, fill: 'screen' },
+  ],
+  back: (g, k, C) => {
+    const p2 = pedalAt(TAU * k + Math.PI), a = TAU * k * 2;
+    return line([BK.cx, BK.cy], p2, 4, C.metal, 'opacity=".7"') + pedalSVG(p2, C) +
+      circ([146, 150], 17, C.equip, `stroke="${C.metal}" stroke-width="2"`) +
+      line([146, 150], [146 + 13 * Math.cos(a), 150 + 13 * Math.sin(a)], 2.4, C.metal) + circ([146, 150], 3.4, C.metal);
+  },
+  mid: (g, k, C) => {
+    const p1 = pedalAt(TAU * k);
+    return line([89, 107], [BK.cx, BK.cy], 5, C.equip) + line([BK.cx, BK.cy], [138, 114], 6, C.equip) + line([138, 116], [140, 87], 4.5, C.metal) +
+      line([134, 87], [147, 85], 4, C.metal) + line([BK.cx, BK.cy], p1, 4.5, C.metal) + circ([BK.cx, BK.cy], 5, C.metal) + pedalSVG(p1, C);
+  },
+};
+// escada (simulador de escada): os degraus descem sem parar e os pés sobem alternando, um degrau sim, outro não
+const STP = { x: 96, y: 158, d: 17, h: 13 };
+function stairFoot(ph) {
+  ph = frac(ph);
+  if (ph < 0.5) { const lv = 1 - 2 * ph; return { x: STP.x + lv * STP.d, y: STP.y - lv * STP.h, ft: 90 }; }
+  const s = 2 * ph - 1, lv = smooth01(s);
+  return { x: STP.x + lv * STP.d + 5 * Math.sin(Math.PI * s), y: STP.y - lv * STP.h - 11 * Math.sin(Math.PI * s), ft: lerp(110, 88, s) };
+}
+TPL.stairs = {
+  at: (k) => {
+    const f1 = stairFoot(k), f2 = stairFoot(k + 0.5);
+    return {
+      x: 86, y: 86 + 1.4 * Math.cos(TAU * 2 * k), t: 171,
+      footAt: [f1.x, f1.y], footAt2: [f2.x, f2.y], kb: 1, kb2: 1, ft: f1.ft, ft2: f2.ft,
+      handAt: [112, 86], handAt2: [110, 87], eb: -1, eb2: -1,
+    };
+  },
+  period: 1300, track: 'ankle', shadow: false,
+  props: [
+    { l: [92, 178, 166, 122], w: 18 }, { r: [68, 171, 104, 6], rx: 3 },
+    { l: [162, 174, 158, 64], w: 7 }, { r: [144, 52, 30, 14], rx: 4 }, { r: [148, 55, 22, 8], rx: 2, fill: 'screen' },
+    { l: [158, 88, 106, 88], w: 4, c: 'metal' },
+  ],
+  back: (g, k, C) => {
+    let s = '';
+    const u = frac(2 * k);
+    for (let n = -1; n <= 4; n++) {
+      const lv = n - u;
+      if (lv < -0.95 || lv > 3.3) continue;
+      s += rect(STP.x + 6 + lv * STP.d - STP.d / 2 - 0.5, STP.y + 3 - lv * STP.h, STP.d + 1, 5, C.belt, 1.5);
+    }
+    return s;
+  },
+};
+// cardio criado pela pessoa: corrida no lugar, elevando os joelhos
+TPL.jog = {
+  at: (k) => {
+    const up = (ph) => Math.max(0, Math.sin(TAU * ph));
+    const l1 = up(k), l2 = up(k + 0.5), sw = Math.sin(TAU * k);
+    return {
+      x: 100, y: 99 - 2.5 * Math.max(l1, l2), t: 178,
+      th: 2 + 70 * l1, sh: 2 - 32 * l1, ft: 90 + 14 * l1, th2: 2 + 70 * l2, sh2: 2 - 32 * l2, ft2: 90 + 14 * l2,
+      ua: 32 * sw, fa: 32 * sw + 82, ua2: -32 * sw, fa2: -32 * sw + 82,
+    };
+  },
+  period: 800, track: 'knee',
+};
 
 // ---------- renderização ----------
+/** Suavização (aceleração e frenagem suaves nas pontas do movimento). */
+const ease = (k) => k * k * k * (k * (k * 6 - 15) + 10);
+const clamp01 = (k) => Math.max(0, Math.min(1, k));
 function poseAt(tpl, k) {
-  const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-  return solve(mix(tpl.A, tpl.B, e));
+  if (tpl.at) return solve(tpl.at(frac(k)));
+  return solve(mix(tpl.A, tpl.B, ease(clamp01(k))));
 }
 
 function extras(g, tpl, C) {
@@ -827,54 +1119,83 @@ const DEFAULT_COLORS = {
   skin: 'var(--fig-skin)', skin2: 'var(--fig-skin2)', outline: 'var(--fig-line)', shirt: 'var(--fig-shirt)', shorts: 'var(--fig-shorts)', shoe: 'var(--fig-shoe)',
   prim: 'var(--muscle)', sec: 'var(--muscle2)', metal: 'var(--fig-metal)', plate: 'var(--fig-plate)', equip: 'var(--fig-equip)', band: 'var(--fig-band)', band2: 'var(--fig-band2)',
   pack: 'var(--fig-pack)', pad: 'var(--fig-pad)', floor: 'var(--fig-floor)', track: 'var(--fig-track)',
+  hair: 'var(--fig-hair)', shadow: 'var(--fig-shadow)', screen: 'var(--fig-screen)', belt: 'var(--fig-belt)',
 };
+const tplOf = (ex) => TPL[ex.tpl] || TPL.curl;
 
 function frameSVG(tpl, k, opt) {
   const C = DEFAULT_COLORS;
   const g = poseAt(tpl, k);
+  // posição do aparelho no mesmo tempo do corpo (com a mesma suavização)
+  const kk = tpl.at ? frac(k) : ease(clamp01(k));
   const attach = tpl.attach && ['bb', 'sm', 'bp', 'ez'].includes(opt.gear) ? tpl.attach : opt.gear === 'bp' && tpl.attach ? tpl.attach : 'hands';
-  const gear = opt.gear === 'mc' || opt.gear === 'bw' ? '' : opt.gear;
-  const gearS = gearSVG(g, gear, attach === 'hip' && !['bb', 'bp'].includes(opt.gear) ? 'none' : attach, C, tpl);
-  const body = drawBody(g, { colors: C, prim: opt.prim, sec: opt.sec, tAngle: tpl.A.t, mid: '' });
-  return { g, svg: body + extras(g, tpl, C) + gearS };
+  const gear = opt.gear === 'mc' || opt.gear === 'bw' || opt.gear === 'cd' ? '' : opt.gear;
+  const gearS = gearSVG(g, gear, attach === 'hip' && !['bb', 'bp'].includes(opt.gear) ? 'none' : attach, C, tpl, kk);
+  const hook = (fn) => (fn ? fn(g, kk, C) : '');
+  const body = drawBody(g, { colors: C, prim: opt.prim, sec: opt.sec, tAngle: 0, mid: hook(tpl.mid) });
+  const shadow = tpl.shadow === false || tpl.noFloor ? '' : shadowSVG(g, C);
+  return { g, svg: shadow + hook(tpl.back) + body + extras(g, tpl, C) + gearS + hook(tpl.front) };
 }
 
-function render(ex, opts = {}) {
-  const tpl = TPL[ex.tpl] || TPL.curl;
+const baseSVG = (tpl, C) =>
+  `<rect x="0" y="0" width="200" height="200" fill="var(--fig-bg)"/>` + (tpl.noFloor ? '' : line([6, FLOOR + 2], [194, FLOOR + 2], 2, C.floor)) + propsSVG(tpl.props, C);
+
+/** Capa: posição inicial em transparência, posição final e a trajetória do movimento.
+ * Nos movimentos em ciclo, a trajetória é a volta completa. */
+function render(ex) {
+  const tpl = tplOf(ex);
   const C = DEFAULT_COLORS;
-  const prim = ex.pk || [], sec = ex.sk || [];
-  const gear = ex.gear;
-  const base = `<rect x="0" y="0" width="200" height="200" fill="var(--fig-bg)"/>` + line([6, FLOOR + 2], [194, FLOOR + 2], 2, C.floor) + propsSVG(tpl.props, C);
-  if (opts.frame != null) {
-    const fr = frameSVG(tpl, opts.frame, { prim, sec, gear });
-    return fr.svg;
-  }
-  const a = frameSVG(tpl, 0, { prim, sec, gear });
-  const b = frameSVG(tpl, 1, { prim, sec, gear });
+  const o = { prim: ex.pk || [], sec: ex.sk || [], gear: ex.gear };
+  const kA = 0, kB = tpl.at ? tpl.coverK ?? 0.5 : 1;
+  const a = frameSVG(tpl, kA, o);
+  const b = frameSVG(tpl, kB, o);
   let trail = '';
   if (tpl.track) {
+    const n = tpl.at ? 32 : 12;
     const pts = [];
-    for (let i = 0; i <= 12; i++) { const g = poseAt(tpl, i / 12); pts.push(trackPoint(g, tpl.track)); }
+    for (let i = 0; i <= n; i++) pts.push(trackPoint(poseAt(tpl, tpl.at ? kB + i / n : i / n), tpl.track));
     const d = pts.map((p, i) => `${i ? 'L' : 'M'}${f(p[0])} ${f(p[1])}`).join('');
     const p1 = pts[pts.length - 2], p2 = pts[pts.length - 1];
     const an = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
-    const ah = (o) => [p2[0] + Math.cos(an + o) * -6, p2[1] + Math.sin(an + o) * -6];
+    const ah = (q) => [p2[0] + Math.cos(an + q) * -6, p2[1] + Math.sin(an + q) * -6];
     trail = `<path d="${d}" fill="none" stroke="${C.track}" stroke-width="1.6" stroke-dasharray="3 3"/>` +
       `<polygon points="${f(p2[0])},${f(p2[1])} ${f(ah(0.5)[0])},${f(ah(0.5)[1])} ${f(ah(-0.5)[0])},${f(ah(-0.5)[1])}" fill="${C.track}"/>`;
   }
-  const static_ = tpl.track == null;
-  // Sem role/aria-label aqui: o SvgXml transforma atributos em props camelCase ("aria-label" → "ariaLabel"),
-  // que não existe no DOM. O rótulo acessível fica no View que envolve a figura (Figure.tsx).
-  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${base}` +
+  const static_ = tpl.track == null || tpl.at;
+  // Sem role/aria-label aqui: o SVG vira componentes com props camelCase ("aria-label" → "ariaLabel"),
+  // que não existem no DOM. O rótulo acessível fica no View que envolve a figura (Figure.tsx).
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${baseSVG(tpl, C)}` +
     (static_ ? '' : `<g opacity=".28">${a.svg}</g>`) + `<g>${b.svg}</g>` + trail + `</svg>`;
 }
 
-/** Um quadro da animação (0 = posição inicial, 1 = final), já com fundo, chão e aparelhos. */
-function frame(ex, k) {
-  const tpl = TPL[ex.tpl] || TPL.curl;
-  const C = DEFAULT_COLORS;
-  const base = `<rect x="0" y="0" width="200" height="200" fill="var(--fig-bg)"/>` + line([6, FLOOR + 2], [194, FLOOR + 2], 2, C.floor) + propsSVG(tpl.props, C);
-  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${base}${frameSVG(tpl, k, { prim: ex.pk || [], sec: ex.sk || [], gear: ex.gear }).svg}</svg>`;
+/** Cronômetro no canto dos exercícios isométricos: o arco enche durante a sustentação. */
+function holdRing(p, C) {
+  const cx = 179, cy = 23, r = 11;
+  p = clamp01(p);
+  let s = circ([cx, cy], r, 'none', `stroke="${C.floor}" stroke-width="3.4"`) + line([cx, cy - r - 5.5], [cx, cy - r - 2.5], 3.4, C.floor);
+  if (p > 0.995) s += circ([cx, cy], r, 'none', `stroke="${C.track}" stroke-width="3.4"`);
+  else if (p > 0.005) {
+    const a = -Math.PI / 2 + p * TAU;
+    s += `<path d="M${cx} ${cy - r}A${r} ${r} 0 ${p > 0.5 ? 1 : 0} 1 ${f(cx + r * Math.cos(a))} ${f(cy + r * Math.sin(a))}" stroke="${C.track}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+  }
+  return s;
 }
 
-export { render, frame, TPL };
+/** Um quadro da animação, já com fundo, chão e aparelhos.
+ * k: 0 = posição inicial e 1 = final; nos movimentos em ciclo, k é o momento do ciclo (0 a 1).
+ * opts.hold (0 a 1): desenha o cronômetro de sustentação dos isométricos. */
+function frame(ex, k, opts = {}) {
+  const tpl = tplOf(ex);
+  const C = DEFAULT_COLORS;
+  const ring = opts.hold == null ? '' : holdRing(opts.hold, C);
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${baseSVG(tpl, C)}${frameSVG(tpl, k, { prim: ex.pk || [], sec: ex.sk || [], gear: ex.gear }).svg}${ring}</svg>`;
+}
+
+/** Como animar: ciclo contínuo (cardio, caminhada), isométrico (segura) ou vai e volta; duração de uma volta em ms. */
+function meta(ex) {
+  const tpl = tplOf(ex);
+  const cycle = !!tpl.at;
+  return { cycle, hold: !!tpl.hold, period: tpl.period || (cycle ? 1200 : tpl.hold ? 4600 : 3400) };
+}
+
+export { render, frame, meta, TPL };

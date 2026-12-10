@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { dshort, fmtTime, uid } from '@/store/model';
+import { isCardio } from '@/data/catalog';
+import { allExercises, cardioName, dshort, fmtTime } from '@/store/model';
 import { useNow, useStore } from '@/store/store';
+import { CARDIO_EXTRA, CardioClock, useCardioTimer } from '@/ui/cardio';
 import { Ring } from '@/ui/charts';
 import { Btn, Card, Chip, Row, Screen, Seg, T } from '@/ui/components';
 
-const CARDIO = ['Esteira', 'Bicicleta', 'Corrida', 'Elíptico', 'Corda', 'Escada', 'Caminhada', 'Outro'];
 const PRESETS = [30, 45, 60, 90, 120, 180];
 
 export default function Timer() {
@@ -20,40 +21,23 @@ export default function Timer() {
 }
 
 function CardioTimer() {
-  const { s, update, toast } = useStore();
-  const ct = s.cardioTimer ?? { type: 'Esteira', acc: 0, run: null };
-  const now = useNow(500, !!ct.run);
-  const el = ct.acc + (ct.run ? (now - ct.run) / 1000 : 0);
+  const { s } = useStore();
+  const { ct, exId, choose } = useCardioTimer();
+  // aparelhos de cardio do catálogo (Esteira, Bike, Escada e os criados pela pessoa) e, depois, outros tipos
+  const machines = useMemo(() => allExercises(s).filter((e) => isCardio(e)), [s.custom]); // eslint-disable-line react-hooks/exhaustive-deps
   const recent = [...s.cardio].sort((a, b) => b.date - a.date).slice(0, 6);
-  const set = (x: typeof ct) => update((p) => ({ ...p, cardioTimer: x }));
-  const toggle = () => {
-    const t = Date.now();
-    set(ct.run ? { ...ct, acc: ct.acc + (t - ct.run) / 1000, run: null } : { ...ct, run: t });
-  };
-  const save = () => {
-    const sec = Math.round(ct.acc + (ct.run ? (Date.now() - ct.run) / 1000 : 0));
-    if (sec < 1) return;
-    update((p) => ({ ...p, cardio: [...p.cardio, { id: uid(), date: Date.now(), type: ct.type, sec }], cardioTimer: { type: ct.type, acc: 0, run: null } }));
-    toast('Cardio salvo nos relatórios');
-  };
   return (<>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
-      {CARDIO.map((t) => <Chip key={t} label={t} on={ct.type === t} onPress={() => set({ ...ct, type: t })} />)}
+      {machines.map((e) => <Chip key={e.id} label={e.name} on={exId === e.id} onPress={() => choose(e.name, e.id)} />)}
+      {CARDIO_EXTRA.map((t) => <Chip key={t} label={t} on={!exId && ct.type === t} onPress={() => choose(t)} />)}
     </ScrollView>
-    <Card style={{ alignItems: 'center', paddingVertical: 28, gap: 16 }}>
-      <T v="eyebrow">{`Cardio · ${ct.type}`}</T>
-      <T v="h1" style={{ fontSize: 76, lineHeight: 80, fontVariant: ['tabular-nums'] }}>{fmtTime(el)}</T>
-      <Row style={{ justifyContent: 'center' }}>
-        <Btn title={ct.run ? 'Pausar' : el ? 'Continuar' : 'Iniciar'} icon={ct.run ? 'pause' : 'play'} kind="primary" style={{ minWidth: 130 }} onPress={toggle} />
-        {el ? <Btn title="Salvar" kind="ghost" onPress={save} /> : null}
-        {el ? <Btn title="Zerar" kind="ghost" onPress={() => set({ type: ct.type, acc: 0, run: null })} /> : null}
-      </Row>
-    </Card>
+    <CardioClock />
     <Card>
       <T v="semi">Últimas sessões de cardio</T>
       {recent.length ? recent.map((r) => (
-        <Row key={r.id} style={{ justifyContent: 'space-between' }}><T v="small">{`${r.type} · ${dshort(r.date)}`}</T><T v="small">{fmtTime(r.sec)}</T></Row>
+        <Row key={r.id} style={{ justifyContent: 'space-between' }}><T v="small">{`${cardioName(s, r)} · ${dshort(r.date)}`}</T><T v="small">{fmtTime(r.sec)}</T></Row>
       )) : <T v="smallMuted">Nenhuma ainda.</T>}
+      <T v="smallMuted">O resumo completo fica em Relatórios → Cardio.</T>
     </Card>
   </>);
 }

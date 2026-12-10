@@ -4,8 +4,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { FigureCover } from '@/figure/Figure';
 import {
-  ActiveSession, addSet, findExercise, finishActive, fmtKg, fmtLoad, fmtTime, loadParts, parseNum, patchSet, plural, removeSet, RestCommand,
-  RestTimer, startActive, toggleSetDone, volumeOf,
+  ActiveSession, activeOrder, addSet, cardioElapsed, findExercise, finishActive, fmtKg, fmtLoad, fmtTime, loadParts, parseNum, patchSet, plural,
+  removeSet, resetSessionCardio, RestCommand, RestTimer, startActive, toggleSessionCardio, toggleSetDone, volumeOf,
 } from '@/store/model';
 import { useNow, useStore } from '@/store/store';
 import { Btn, Card, Confirm, ConfirmState, Row, Sheet, Stat, T } from '@/ui/components';
@@ -13,7 +13,7 @@ import { Icon } from '@/ui/icons';
 import { fonts, useColors } from '@/ui/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type Summary = { sec: number; sets: number; volume: number; prs: { exId: string; kg: number }[] } | null;
+type Summary = { sec: number; sets: number; volume: number; prs: { exId: string; kg: number }[]; cardio: { name: string; sec: number }[] } | null;
 
 export default function SessionScreen() {
   useKeepAwake(undefined, { suppressDeactivateWarnings: true });
@@ -33,16 +33,16 @@ export default function SessionScreen() {
   }, [treino]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const a = s.active;
-  // séries agrupadas por exercício, identificadas pelo id (nunca pela posição na lista)
+  // exercícios na ordem do treino; as séries de cada um identificadas pelo id (nunca pela posição na lista).
+  // Cardio não tem séries: tem um cronômetro.
   const groups = useMemo(() => {
-    const g: { exId: string; ids: string[] }[] = [];
-    a?.sets.forEach((x) => {
-      let it = g.find((y) => y.exId === x.exId);
-      if (!it) g.push((it = { exId: x.exId, ids: [] }));
-      it.ids.push(x.id);
-    });
-    return g;
-  }, [a?.sets]);
+    if (!a) return [];
+    const ids: Record<string, string[]> = {};
+    a.sets.forEach((x) => { (ids[x.exId] = ids[x.exId] || []).push(x.id); });
+    return activeOrder(a)
+      .map((exId) => ({ exId, ids: ids[exId] ?? [], cardio: (a.cardio ?? []).find((cd) => cd.exId === exId) ?? null }))
+      .filter((g) => g.cardio || g.ids.length);
+  }, [a]);
 
   // estado mais recente para toques rápidos seguidos (antes de a tela redesenhar)
   const cur = useRef<{ a: ActiveSession | null; rest: RestTimer | null }>({ a: s.active, rest: s.rest });
@@ -78,12 +78,17 @@ export default function SessionScreen() {
   const toggle = (id: string) => run((x, rest) => toggleSetDone(x, id, rest));
   const remove = (id: string) => run((x, rest) => removeSet(x, id, rest));
   const add = (exId: string) => run((x) => ({ active: addSet(x, exId), rest: null }));
+  const cardioToggle = (exId: string) => run((x) => ({ active: toggleSessionCardio(x, exId, Date.now()), rest: null }));
+  const cardioReset = (exId: string) => run((x) => ({ active: resetSessionCardio(x, exId), rest: null }));
   const finish = () => {
     const res = finishActive(s, Date.now());
-    if (!res) { toast('Marque pelo menos uma série como feita'); return; }
+    if (!res) { toast('Marque uma série como feita ou o tempo de um cardio'); return; }
     stopRest();
     update(() => res.state);
-    setSummary({ sec: res.session.sec, sets: res.session.sets.filter((x) => x.done).length, volume: res.session.volume, prs: res.prs });
+    setSummary({
+      sec: res.session.sec, sets: res.session.sets.filter((x) => x.done).length, volume: res.session.volume, prs: res.prs,
+      cardio: res.cardio.map((x) => ({ name: x.type, sec: x.sec })),
+    });
   };
   const quit = () => setConfirm({
     title: 'Sair sem salvar?', text: 'As séries marcadas neste treino serão descartadas.', yes: 'Sair',
@@ -92,6 +97,11 @@ export default function SessionScreen() {
   const doneN = a.sets.filter((x) => x.done).length;
   const r = s.rest;
   const left = r ? Math.max(0, (r.end - now) / 1000) : 0;
+  const cardioSec = (a.cardio ?? []).reduce((t, cd) => t + cardioElapsed(cd, now), 0);
+  const progress = [
+    a.sets.length ? `${doneN}/${a.sets.length} ${plural(a.sets.length, 'série', 'séries')} · ${fmtLoad(volumeOf(a.sets))}` : '',
+    (a.cardio ?? []).length ? `cardio ${fmtTime(cardioSec)}` : '',
+  ].filter(Boolean).join(' · ');
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -104,11 +114,30 @@ export default function SessionScreen() {
         <Card style={{ alignItems: 'center', gap: 4 }}>
           <T v="eyebrow">Tempo de treino</T>
           <T v="h1" style={{ fontSize: 62, lineHeight: 66, fontVariant: ['tabular-nums'] }}>{fmtTime((now - a.start) / 1000)}</T>
-          <T v="smallMuted">{`${doneN}/${a.sets.length} ${plural(a.sets.length, 'série', 'séries')} · ${fmtLoad(volumeOf(a.sets))}`}</T>
+          <T v="smallMuted">{progress}</T>
         </Card>
         {groups.map((g) => {
           const e = findExercise(s, g.exId);
           if (!e) return null;
+          if (g.cardio) {
+            const cd = g.cardio;
+            const el = cardioElapsed(cd, now);
+            return (
+              <Card key={g.exId} style={{ gap: 10 }}>
+                <Row>
+                  <Pressable onPress={() => router.push(`/exercicio/${e.id}`)} style={{ width: 48, borderRadius: 10, overflow: 'hidden' }} accessibilityLabel={`Ver ${e.name}`}><FigureCover ex={e} /></Pressable>
+                  <View style={{ flex: 1 }}><T v="semi" numberOfLines={2}>{e.name}</T><T v="smallMuted">Cardio · só cronômetro</T></View>
+                </Row>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <Text style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 48, color: cd.run ? c.accent : c.ink, fontVariant: ['tabular-nums'] }} accessibilityLabel={`Tempo de ${e.name}: ${fmtTime(el)}`}>{fmtTime(el)}</Text>
+                  <Row gap={8}>
+                    {!cd.run && el >= 1 ? <Btn title="Zerar" kind="ghost" small onPress={() => cardioReset(g.exId)} /> : null}
+                    <Btn title={cd.run ? 'Pausar' : el >= 1 ? 'Continuar' : 'Iniciar'} icon={cd.run ? 'pause' : 'play'} kind="primary" onPress={() => cardioToggle(g.exId)} />
+                  </Row>
+                </Row>
+              </Card>
+            );
+          }
           return (
             <Card key={g.exId} style={{ gap: 8 }}>
               <Row>
@@ -174,9 +203,25 @@ function SummaryView({ summary, onClose }: { summary: NonNullable<Summary>; onCl
         </View>
         <Row style={{ alignItems: 'stretch' }}>
           <Stat value={fmtTime(summary.sec)} label="duração" />
-          <Stat value={summary.sets} label={plural(summary.sets, 'série', 'séries')} />
-          <Stat value={loadParts(summary.volume).v} label={`${loadParts(summary.volume).u} levantados`} />
+          {summary.sets || !summary.cardio.length ? (<>
+            <Stat value={summary.sets} label={plural(summary.sets, 'série', 'séries')} />
+            <Stat value={loadParts(summary.volume).v} label={`${loadParts(summary.volume).u} levantados`} />
+          </>) : (
+            // treino só de cardio: no lugar de "0 séries" e "0 kg", o tempo de cardio
+            <Stat value={fmtTime(summary.cardio.reduce((t, x) => t + x.sec, 0))} label="de cardio" />
+          )}
         </Row>
+        {summary.cardio.length ? (
+          <Card>
+            <T v="semi">Cardio</T>
+            {summary.cardio.map((x, i) => (
+              <Row key={i} style={{ justifyContent: 'space-between' }}>
+                <T v="small" style={{ flex: 1 }}>{x.name}</T>
+                <T v="semi">{fmtTime(x.sec)}</T>
+              </Row>
+            ))}
+          </Card>
+        ) : null}
         {summary.prs.length ? (
           <Card>
             <T v="semi">Novas marcas pessoais</T>

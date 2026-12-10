@@ -1,12 +1,13 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { FigureCover } from '@/figure/Figure';
 import {
-  addDays, dayState, dshort, completeWeeksEvolution, findExercise, fmtInt, fmtKg, personalRecords, streak, weekStart, weeklyCardioMin, weeklyFrequency, weeklyVolume, averagePerWeek, count, fmtDec1, plural,
+  addDays, dayState, dshort, completeWeeksEvolution, findExercise, fmtInt, fmtKg, personalRecords, streak, weekStart, weeklyFrequency, weeklyVolume, averagePerWeek, count, fmtDec1, plural,
 } from '@/store/model';
 import { useNow, useStore } from '@/store/store';
+import { CardioReportView } from '@/ui/CardioReport';
 import { Spark, WeekBars } from '@/ui/charts';
-import { Card, Row, Screen, T, Tag } from '@/ui/components';
+import { Card, Row, Screen, Seg, T, Tag } from '@/ui/components';
 import { Legend } from '@/ui/Legend';
 import { fonts, useColors } from '@/ui/theme';
 
@@ -14,11 +15,23 @@ const WD = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 
 export default function Reports() {
   const { s } = useStore();
+  const [part, setPart] = useState<'treinos' | 'cardio'>('treinos');
+  return (
+    <Screen>
+      <View><T v="eyebrow">Últimas 8 semanas</T><T v="h1">Relatórios</T></View>
+      {s.demo ? <Row><Tag label="Exemplo" tone="accent" /><T v="smallMuted" style={{ flex: 1 }}>Relatórios calculados com os dados de demonstração.</T></Row> : null}
+      <Seg options={[['treinos', 'Musculação'], ['cardio', 'Cardio']]} value={part} onChange={setPart} />
+      {part === 'cardio' ? <CardioReportView /> : <StrengthReport />}
+    </Screen>
+  );
+}
+
+function StrengthReport() {
+  const { s } = useStore();
   const c = useColors();
   const now = useNow(60_000);
   const vol = useMemo(() => weeklyVolume(s, now), [s.sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   const freq = useMemo(() => weeklyFrequency(s, now), [s.sessions]); // eslint-disable-line react-hooks/exhaustive-deps
-  const cardio = useMemo(() => weeklyCardioMin(s, now), [s.cardio]); // eslint-disable-line react-hooks/exhaustive-deps
   const recs = useMemo(() => personalRecords(s), [s.sessions, s.custom]); // eslint-disable-line react-hooks/exhaustive-deps
   const pct = completeWeeksEvolution(s, now);
   const top = recs.filter((r) => r.best > r.first).sort((a, b) => (b.best - b.first) / b.first - (a.best - a.first) / a.first)[0];
@@ -46,10 +59,7 @@ export default function Reports() {
   }
 
   return (
-    <Screen>
-      <View><T v="eyebrow">Últimas 8 semanas</T><T v="h1">Relatórios</T></View>
-      {s.demo ? <Row><Tag label="Exemplo" tone="accent" /><T v="smallMuted" style={{ flex: 1 }}>Relatórios calculados com os dados de demonstração.</T></Row> : null}
-
+    <>
       <View style={{ backgroundColor: c.accent, borderRadius: 14, padding: 16, gap: 8 }}>
         <Text style={{ fontFamily: fonts.semi, fontSize: 12, letterSpacing: 1, color: c.accentInk, opacity: 0.8 }}>EVOLUÇÃO</Text>
         <Text style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 32, color: c.accentInk }}>{headline}</Text>
@@ -116,11 +126,6 @@ export default function Reports() {
           );
         }) : <T v="smallMuted">Suas marcas aparecem aqui quando você registrar séries com carga.</T>}
       </Card>
-
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}><T v="semi">Cardio por semana</T><T v="smallMuted">minutos</T></Row>
-        <WeekBars data={cardio} unit="min" fmt={(v) => String(Math.round(v))} emptyText="Nenhum cardio registrado nas últimas 8 semanas." />
-      </Card>
-    </Screen>
+    </>
   );
 }

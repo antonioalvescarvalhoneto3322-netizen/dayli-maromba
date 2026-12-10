@@ -9,6 +9,7 @@ const light = {
   'fig-shorts': '#232A3B', 'fig-shoe': '#232A3B', 'fig-metal': '#4F5767', 'fig-plate': '#A4ACBA', 'fig-equip': '#BCC4D2',
   'fig-band': '#12A26A', 'fig-band2': '#5AA8EA', 'fig-pack': '#E0A03A', 'fig-pad': '#7A5C49', 'fig-floor': '#C6CCD7',
   'fig-track': '#E0303A', muscle: '#E0303A', muscle2: '#F2A3A8',
+  'fig-hair': '#3A2A22', 'fig-shadow': 'rgba(20,28,45,0.13)', 'fig-screen': '#1E2A44', 'fig-belt': '#2B3245',
 };
 export type Colors = typeof light;
 
@@ -20,6 +21,7 @@ const dark: Colors = {
   'fig-shorts': '#39425A', 'fig-shoe': '#0C111C', 'fig-metal': '#8C96A8', 'fig-plate': '#5C667A', 'fig-equip': '#3A455D',
   'fig-band': '#2CCF8A', 'fig-band2': '#6FB6F0', 'fig-pack': '#D99A35', 'fig-pad': '#8D6B56', 'fig-floor': '#34405A',
   'fig-track': '#FF4A52', muscle: '#FF4A52', muscle2: '#8F3A40',
+  'fig-hair': '#120C0A', 'fig-shadow': 'rgba(0,0,0,0.28)', 'fig-screen': '#0E1526', 'fig-belt': '#141A28',
 };
 
 export const fonts = {

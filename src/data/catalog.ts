@@ -7,11 +7,12 @@
  *  - grupos: 'biceps,peito' (o primeiro é o principal; o exercício aparece nos dois filtros)
  *  - local: 'a' academia | 'c' casa | 'ac' ambos
  *  - passos[0] = posição inicial; demais = execução
+ *  - Cardio (grupo 'cardio'): só tem cronômetro (sem séries, repetições nem carga); o tempo vai para o relatório de cardio.
  */
 export type GroupId =
   | 'biceps' | 'triceps' | 'antebraco' | 'peito' | 'costas' | 'dorsais' | 'ombros'
-  | 'quadriceps' | 'posterior' | 'gluteos' | 'panturrilha' | 'abdomen';
-export type GearCode = 'bb' | 'ez' | 'db' | 'cb' | 'mc' | 'sm' | 'bd' | 'mb' | 'pl' | 'gr' | 'bp' | 'bt' | 'bw';
+  | 'quadriceps' | 'posterior' | 'gluteos' | 'panturrilha' | 'abdomen' | 'cardio';
+export type GearCode = 'bb' | 'ez' | 'db' | 'cb' | 'mc' | 'sm' | 'bd' | 'mb' | 'pl' | 'gr' | 'bp' | 'bt' | 'bw' | 'cd';
 export type Place = 'academia' | 'casa';
 export type Group = { id: GroupId; name: string; future?: boolean };
 export type Exercise = {
@@ -53,11 +54,14 @@ export const GROUPS: Group[] = [
   { id: 'gluteos', name: 'Glúteos' },
   { id: 'panturrilha', name: 'Panturrilha' },
   { id: 'abdomen', name: 'Abdômen' },
+  { id: 'cardio', name: 'Cardio' },
 ];
 export const GEAR: Record<GearCode, string> = {
   bb: 'Barra', ez: 'Barra W', db: 'Halteres', cb: 'Polia / cabo', mc: 'Máquina', sm: 'Smith', bd: 'Elástico',
-  mb: 'Miniband', pl: 'Anilhas', gr: 'Hand grip (mola)', bp: 'Mochila', bt: 'Garrafas de água', bw: 'Peso corporal',
+  mb: 'Miniband', pl: 'Anilhas', gr: 'Hand grip (mola)', bp: 'Mochila', bt: 'Garrafas de água', bw: 'Peso corporal', cd: 'Aparelho de cardio',
 };
+/** Exercício de cardio: só cronômetro, sem séries, repetições nem carga. */
+export const isCardio = (e?: Pick<Exercise, 'group'> | null) => e?.group === 'cardio';
 export const DIFF: Record<'I' | 'M' | 'A', string> = { I: 'Iniciante', M: 'Intermediário', A: 'Avançado' };
 
 const ERR: Record<string, string[]> = {
@@ -73,6 +77,7 @@ const ERR: Record<string, string[]> = {
   antebraco: ['Usar amplitude curta.', 'Mover o cotovelo ou o braço junto.', 'Fazer o movimento rápido demais.', 'Usar carga acima da capacidade.'],
   abdomen: ['Puxar o pescoço com as mãos.', 'Usar impulso.', 'Prender a respiração.', 'Arquear a lombar.'],
   dorsais: ['Puxar a barra atrás da nuca.', 'Inclinar demais o tronco para trás.', 'Balançar o corpo para subir.', 'Não estender os braços no retorno.'],
+  cardio: ['Começar forte demais, sem aquecer.', 'Apoiar o peso do corpo nos apoios das mãos.', 'Curvar as costas.', 'Parar de repente, sem diminuir o ritmo.'],
 };
 const RESP: Record<string, string> = {
   biceps: 'Expire ao subir o peso e inspire ao descer.',
@@ -87,6 +92,7 @@ const RESP: Record<string, string> = {
   ombros: 'Expire ao empurrar ou elevar o peso e inspire ao descer.',
   antebraco: 'Expire ao flexionar o punho ou apertar e inspire ao voltar. Nas sustentações, respire de forma contínua.',
   abdomen: 'Expire ao contrair o abdômen e inspire ao voltar.',
+  cardio: 'Respire de forma ritmada. Se não conseguir falar frases curtas, diminua o ritmo.',
 };
 const SAFE_BASE = 'Escolha uma carga adequada à sua capacidade: não existe carga universal. Interrompa o exercício se sentir dor articular.';
 
@@ -129,8 +135,10 @@ E('rosca-scott-maquina', 'Rosca Scott na máquina', 'biceps', 'a', 'mc', 'preach
 E('rosca-scott-barra-w', 'Rosca Scott com barra W', 'biceps', 'a', 'ez', 'preacher', 'biceps', 'forearm', 'Bíceps braquial', 'Braquial', 'M', 'Banco Scott e barra W',
   ['Sente-se no banco Scott, apoie os braços no suporte e segure a barra W.', 'Flexione os cotovelos.', 'Leve a barra até perto dos ombros.', 'Retorne lentamente, mantendo os braços apoiados.'],
   { seg: 'Não estenda os cotovelos de forma brusca no final da descida.' });
-E('rosca-cabo', 'Rosca no cabo', 'biceps', 'a', 'cb', 'curl', 'biceps', 'forearm', 'Bíceps braquial', 'Braquial e braquiorradial', 'I', 'Polia baixa com barra ou puxador',
-  ['Em pé, de frente para a polia baixa, segure a barra ou o puxador com os braços estendidos.', 'Mantenha os cotovelos junto ao corpo.', 'Flexione os cotovelos levando o acessório em direção ao peito.', 'Retorne controladamente.']);
+// id antigo mantido ('rosca-cabo') para não perder treinos e histórico de quem já usava o exercício
+E('rosca-cabo', 'Rosca saco (na polia)', 'biceps', 'a', 'cb', 'curl', 'biceps', 'forearm', 'Bíceps braquial', 'Braquial e braquiorradial', 'I', 'Polia baixa com barra ou puxador',
+  ['Em pé, de frente para a polia baixa, segure a barra ou o puxador com os braços estendidos.', 'Mantenha os cotovelos junto ao corpo.', 'Flexione os cotovelos levando o acessório em direção ao peito.', 'Retorne controladamente.'],
+  { nota: 'Também chamada de rosca na polia ou rosca no cabo.' });
 E('rosca-martelo-corda', 'Rosca martelo na corda', 'biceps,antebraco', 'a', 'cb', 'curl', 'biceps,forearm', '', 'Braquial e braquiorradial', 'Bíceps braquial', 'I', 'Polia baixa com corda',
   ['Prenda a corda na polia baixa e segure suas extremidades com pegada neutra.', 'Mantenha os cotovelos junto ao tronco.', 'Flexione os cotovelos.', 'Retorne lentamente.']);
 E('rosca-inversa-barra', 'Rosca inversa com barra', 'antebraco,biceps', 'a', 'bb', 'curl', 'forearm', 'biceps', 'Braquiorradial', 'Bíceps braquial e braquial', 'M', 'Barra reta ou W',
@@ -377,8 +385,12 @@ E('crossover-polia-alta', 'Crossover na polia alta', 'peito', 'a', 'cb', 'crosso
   ['Fique entre as polias altas segurando os puxadores, um pé à frente.', 'Leve as mãos à frente do corpo, aproximando-as.', 'Contraia o peito no final.', 'Retorne lentamente.']);
 E('crossover-polia-baixa', 'Crossover na polia baixa', 'peito', 'a', 'cb', 'crossover_low', 'chest', 'delts', 'Peitoral maior (porção clavicular)', 'Deltoide anterior', 'I', 'Crossover (polias baixas)',
   ['Posicione os puxadores na parte inferior e segure as alças.', 'Leve os braços para cima e à frente.', 'Aproxime as mãos na altura do peito.', 'Retorne controladamente.']);
-E('peck-deck', 'Peck deck', 'peito', 'a', 'mc', 'peckdeck', 'chest', 'delts', 'Peitoral maior', 'Deltoide anterior', 'I', 'Peck deck (voador)',
-  ['Sente-se na máquina e apoie os braços nos suportes.', 'Aproxime os braços à frente do peito.', 'Segure 1 segundo.', 'Retorne lentamente.']);
+E('peck-deck', 'Peck deck', 'peito', 'a', 'mc', 'peckdeck', 'chest', 'delts', 'Peitoral maior', 'Deltoide anterior', 'I', 'Peck deck (apoio para os antebraços)',
+  ['Sente-se na máquina e apoie os braços nos suportes.', 'Aproxime os braços à frente do peito.', 'Segure 1 segundo.', 'Retorne lentamente.'],
+  { nota: 'Diferença do voador: no peck deck os antebraços ficam apoiados nas almofadas, com os cotovelos dobrados.' });
+E('voador-maquina', 'Voador (crucifixo na máquina)', 'peito', 'a', 'mc', 'fly_machine', 'chest', 'delts', 'Peitoral maior', 'Deltoide anterior', 'I', 'Máquina voador (pec fly), com pegadores',
+  ['Ajuste o banco para os pegadores ficarem na altura do peito e sente-se com as costas apoiadas.', 'Segure os pegadores com os braços abertos e os cotovelos levemente flexionados.', 'Feche os braços à frente do peito em arco, sem dobrar mais os cotovelos.', 'Volte devagar até sentir alongar o peito, sem passar da linha dos ombros.'],
+  { nota: 'Diferença do peck deck: no voador as mãos seguram os pegadores, com os braços quase estendidos. A ilustração mostra a pessoa de frente.' });
 E('chest-press-maquina', 'Chest press na máquina', 'peito', 'a', 'mc', 'chestpress', 'chest', 'triceps,delts', 'Peitoral maior', 'Tríceps e deltoide anterior', 'I', 'Máquina chest press',
   ['Sente-se com as costas apoiadas e segure as alças na altura do peito.', 'Empurre à frente.', 'Não trave os cotovelos.', 'Retorne sem deixar os pesos baterem.']);
 E('flexao-tradicional', 'Flexão tradicional', 'peito', 'c', 'bw', 'pushup', 'chest', 'triceps,delts,abs', 'Peitoral maior', 'Tríceps, deltoide anterior e core', 'I', 'Peso corporal',
@@ -414,12 +426,23 @@ E('remada-curvada-halteres', 'Remada curvada com halteres', 'costas,dorsais', 'a
   { nota: 'Listado em academia e em casa: um só cadastro.' });
 E('remada-baixa-polia', 'Remada baixa na polia', 'costas,dorsais', 'a', 'cb', 'row_seated', 'midback,lats', 'biceps', 'Romboides, trapézio médio e latíssimo do dorso', 'Bíceps e deltoide posterior', 'I', 'Polia baixa (remada sentada)',
   ['Sente-se com as pernas apoiadas e segure o puxador.', 'Puxe em direção ao abdômen.', 'Mantenha o tronco firme, sem balançar.', 'Retorne estendendo os braços.']);
-E('remada-cavalinho', 'Remada cavalinho (T-bar)', 'costas,dorsais', 'a', 'bb', 'row_tbar', 'midback,lats', 'biceps,lowback', 'Romboides, trapézio médio e latíssimo do dorso', 'Bíceps e eretores da espinha', 'M', 'Barra T / landmine',
-  ['Posicione-se diante do equipamento e segure o puxador, tronco inclinado.', 'Puxe em direção ao tronco.', 'Aproxime as escápulas.', 'Retorne controladamente.']);
+// id antigo mantido ('remada-cavalinho') para não perder treinos e histórico
+E('remada-cavalinho', 'Remada cavalinho com barra (T-bar)', 'costas,dorsais', 'a', 'bb', 'row_tbar', 'midback,lats', 'biceps,lowback', 'Romboides, trapézio médio e latíssimo do dorso', 'Bíceps e eretores da espinha', 'M', 'Barra apoiada no canto (landmine) e puxador triângulo',
+  ['Prenda uma ponta da barra no canto (ou no suporte landmine), coloque as anilhas na outra ponta e fique com uma perna de cada lado da barra.', 'Segure o puxador sob as anilhas e incline o tronco com a coluna neutra e os joelhos levemente flexionados.', 'Puxe a barra em direção ao abdômen, aproximando as escápulas.', 'Desça controladamente até estender os braços.'],
+  { nota: 'Também chamada de remada T. Diferença da versão com halter: a barra fica apoiada no chão e guia o movimento.', seg: 'Mantenha a coluna neutra o tempo todo; com carga alta, a lombar sofre muito se arredondar.' });
+E('remada-cavalinho-halter', 'Remada cavalinho com halter', 'costas,dorsais', 'ac', 'db', 'row_tbar_db', 'midback,lats', 'biceps,lowback', 'Romboides, trapézio médio e latíssimo do dorso', 'Bíceps e eretores da espinha', 'I', 'Um halter',
+  ['Fique com os pés afastados e um halter em pé entre eles; segure-o com as duas mãos pela cabeça de cima.', 'Incline o tronco à frente com a coluna neutra e os joelhos levemente flexionados, braços estendidos.', 'Puxe o halter em direção ao abdômen, levando os cotovelos para trás e aproximando as escápulas.', 'Desça devagar até estender os braços.'],
+  { nota: 'Versão do cavalinho sem a barra: dá para fazer com um halter só, na academia ou em casa.', seg: 'Mantenha a coluna neutra e segure o halter com firmeza.' });
 E('remada-unilateral-halter', 'Remada unilateral com halter', 'costas,dorsais', 'a', 'db', 'row_one', 'lats,midback', 'biceps', 'Latíssimo do dorso e romboides', 'Bíceps e deltoide posterior', 'I', 'Banco e halter',
   ['Apoie uma mão e um joelho no banco e segure o halter com a outra mão.', 'Puxe em direção ao quadril.', 'Mantenha o tronco paralelo ao chão.', 'Desça lentamente.']);
-E('remada-articulada', 'Remada articulada na máquina', 'costas,dorsais', 'a', 'mc', 'row_machine', 'midback,lats', 'biceps', 'Romboides, trapézio médio e latíssimo do dorso', 'Bíceps', 'I', 'Remada articulada',
+E('remada-maquina', 'Remada na máquina', 'costas,dorsais', 'a', 'mc', 'row_machine_chest', 'midback,lats', 'biceps', 'Romboides, trapézio médio e latíssimo do dorso', 'Bíceps e deltoide posterior', 'I', 'Máquina de remada sentada, com apoio para o peito',
+  ['Ajuste o banco para os pegadores ficarem na altura do peito, sente-se e apoie o peito no encosto.', 'Puxe os pegadores em direção ao tronco, levando os cotovelos para trás.', 'Aproxime as escápulas no final, sem tirar o peito do apoio.', 'Volte devagar até estender os braços.'],
+  { nota: 'Diferença da remada articulada: aqui o peso vem da pilha de placas (cabo e roldana); na articulada, de anilhas presas nas alavancas.' });
+E('remada-articulada', 'Remada articulada na máquina', 'costas,dorsais', 'a', 'mc', 'row_machine', 'midback,lats', 'biceps', 'Romboides, trapézio médio e latíssimo do dorso', 'Bíceps', 'I', 'Remada articulada (com anilhas)',
   ['Ajuste o assento e segure as alças.', 'Puxe em direção ao tronco.', 'Aproxime as escápulas.', 'Retorne controladamente.']);
+E('puxada-alta-maquina', 'Puxada alta na máquina', 'costas,dorsais', 'a', 'mc', 'pulldown_machine', 'lats,midback', 'biceps', 'Latíssimo do dorso', 'Bíceps, redondo maior e romboides', 'I', 'Máquina de puxada alta (com pegadores)',
+  ['Ajuste o banco para as coxas ficarem firmes sob o apoio e segure os pegadores acima da cabeça, braços estendidos.', 'Puxe os pegadores para baixo, levando os cotovelos em direção às costelas.', 'Pare com as mãos na altura do peito, aproximando as escápulas.', 'Volte devagar até estender os braços, sem soltar o peso de uma vez.'],
+  { nota: 'Diferença da puxada frontal no pulley: os pegadores seguem o trilho da máquina, então o movimento é mais guiado.' });
 E('remada-invertida', 'Remada invertida', 'costas,dorsais', 'ac', 'bw', 'inverted_row', 'midback,lats', 'biceps,abs', 'Romboides, trapézio médio e latíssimo do dorso', 'Bíceps e core', 'I', 'Barra fixa baixa (Smith, rack ou barra própria)',
   ['Posicione-se sob uma barra fixa baixa e segure-a, corpo alinhado com os calcanhares no chão.', 'Puxe o peito em direção à barra.', 'Mantenha o quadril alinhado.', 'Desça controladamente.'],
   { nota: 'Cadastro único para "Remada invertida" (academia) e "Remada invertida em barra própria" (casa).', seg: 'Confirme que a barra está bem presa antes de pendurar o peso do corpo.' });
@@ -555,3 +578,21 @@ E('abdominal-polia', 'Abdominal na polia (ajoelhado)', 'abdomen', 'a', 'cb', 'ca
 E('dead-bug', 'Dead bug', 'abdomen', 'ac', 'bw', 'dead_bug', 'abs', '', 'Transverso e reto do abdômen', 'Oblíquos', 'I', 'Colchonete',
   ['Deite-se de barriga para cima com os braços estendidos para o teto e os joelhos dobrados a 90°.', 'Estenda um braço para trás e a perna oposta para frente, sem tocar o chão.', 'Mantenha a lombar colada no chão.', 'Volte e alterne os lados.'],
   { resp: 'Expire ao estender braço e perna e inspire ao voltar.' });
+E('elevacao-pernas-banco-inclinado', 'Elevação de pernas no banco inclinado', 'abdomen', 'a', 'bw', 'leg_raise_incline', 'abs', 'quads', 'Reto do abdômen (porção inferior)', 'Flexores do quadril', 'M', 'Banco inclinado (cabeça na parte alta)',
+  ['Deite-se de barriga para cima no banco inclinado, com a cabeça na parte alta e as pernas para baixo; segure o banco atrás da cabeça.', 'Com as pernas estendidas (ou levemente flexionadas), eleve-as até passarem um pouco da linha do quadril.', 'No alto, contraia o abdômen tirando levemente o quadril do banco.', 'Desça as pernas devagar, sem deixá-las cair.'],
+  { err: ['Descer as pernas rápido demais.', 'Arquear a lombar no fim da descida.', 'Usar impulso das pernas.', 'Prender a respiração.'], seg: 'Quanto mais inclinado o banco, mais difícil. Se a lombar sair do banco ou doer, flexione os joelhos.' });
+E('abdominal-banco-declinado', 'Abdominal no banco declinado', 'abdomen', 'a', 'bw', 'situp_decline', 'abs', 'quads', 'Reto do abdômen', 'Oblíquos e flexores do quadril', 'M', 'Banco declinado (pés presos na parte alta)',
+  ['Sente-se no banco declinado, prenda os pés sob os rolos da parte alta e deite-se com a cabeça na parte baixa, mãos cruzadas no peito.', 'Contraia o abdômen e suba o tronco, enrolando a coluna, até ficar quase sentado.', 'Segure 1 segundo no alto.', 'Desça devagar até as costas quase encostarem no banco.'],
+  { nota: 'É o contrário da elevação de pernas no banco inclinado: aqui a cabeça fica na parte baixa e quem sobe é o tronco.', seg: 'Comece com o banco pouco inclinado. Não puxe o pescoço com as mãos.' });
+
+// ============ CARDIO ============
+// Só cronômetro: no treino e no catálogo, marcam tempo (sem séries, repetições nem carga). O tempo vai para o relatório de cardio.
+E('esteira', 'Esteira', 'cardio', 'a', 'cd', 'treadmill', 'quads,glutes', 'calves,hams', 'Condicionamento cardiorrespiratório', 'Quadríceps, glúteos, posteriores e panturrilhas', 'I', 'Esteira ergométrica',
+  ['Suba na esteira parada, com um pé de cada lado da lona, e prenda a chave de segurança na roupa.', 'Ligue em velocidade baixa e comece a caminhar pelo meio da lona.', 'Aumente a velocidade ou a inclinação aos poucos, com o tronco ereto e os braços soltos.', 'Nos minutos finais, diminua a velocidade antes de parar.'],
+  { err: ['Segurar com força nos apoios (tira o trabalho das pernas).', 'Olhar para os pés.', 'Andar na ponta da lona, colado no painel.', 'Descer com a esteira em movimento.'], seg: 'Use a chave de segurança e comece devagar. Pare se sentir tontura, dor no peito ou falta de ar fora do normal.' });
+E('bike', 'Bike', 'cardio', 'a', 'cd', 'bike', 'quads,glutes', 'hams,calves', 'Condicionamento cardiorrespiratório', 'Quadríceps, glúteos, posteriores e panturrilhas', 'I', 'Bicicleta ergométrica',
+  ['Ajuste o banco: com o pedal embaixo, o joelho fica só levemente dobrado.', 'Sente-se, apoie as mãos no guidão e encaixe os pés nos pedais.', 'Pedale em ritmo constante, com o tronco firme e os ombros relaxados.', 'Ajuste a carga (resistência) para manter o ritmo do treino e reduza nos minutos finais.'],
+  { err: ['Banco baixo demais (joelho muito dobrado).', 'Balançar o quadril no banco.', 'Pedalar sem carga nenhuma, com as pernas girando soltas.', 'Curvar demais as costas.'], seg: 'Comece devagar. Pare se sentir tontura, dor no peito ou falta de ar fora do normal.' });
+E('escada', 'Escada', 'cardio', 'a', 'cd', 'stairs', 'glutes,quads', 'calves,hams', 'Condicionamento cardiorrespiratório', 'Glúteos, quadríceps, panturrilhas e posteriores', 'M', 'Simulador de escada',
+  ['Suba no aparelho parado e segure de leve nos apoios laterais.', 'Ligue em velocidade baixa e suba os degraus apoiando o pé inteiro.', 'Mantenha o tronco ereto, sem se debruçar sobre o painel.', 'Aumente a velocidade aos poucos e reduza nos minutos finais antes de parar.'],
+  { err: ['Debruçar o corpo nos apoios.', 'Pisar só com a ponta dos pés.', 'Dar passos curtos demais.', 'Descer do aparelho com os degraus em movimento.'], seg: 'É o cardio mais puxado dos três: comece devagar e segure nos apoios se perder o equilíbrio.' });

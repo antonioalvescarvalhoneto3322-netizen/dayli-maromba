@@ -78,6 +78,12 @@ export default function EditWorkout() {
                 <Pressable onPress={() => move(i, 1)} hitSlop={6} accessibilityLabel="Descer" disabled={i === w.items.length - 1} style={{ opacity: i === w.items.length - 1 ? 0.3 : 1, padding: 4 }}><T v="semi">▼</T></Pressable>
                 <Pressable onPress={() => setW((items) => items.filter((_, j) => j !== i))} hitSlop={8} accessibilityLabel={`Remover ${e.name}`} style={{ padding: 4 }}><Icon name="close" size={18} color={c.muted} /></Pressable>
               </Row>
+              {it.cardio ? (
+                <Row gap={8}>
+                  <Icon name="timer" size={18} color={c.muted} />
+                  <T v="smallMuted" style={{ flex: 1 }}>Só cronômetro: você marca o tempo durante o treino.</T>
+                </Row>
+              ) : (<>
               <Row>
                 <T v="smallMuted" style={{ width: 52 }}>Séries</T>
                 <IconBtn name="back" label="Menos uma série" onPress={() => setItem(i, { sets: Math.max(1, it.sets - 1) })} />
@@ -89,6 +95,7 @@ export default function EditWorkout() {
                 <View style={{ flex: 1 }}><Field label="Carga (kg)" keyboardType="decimal-pad" defaultValue={it.kg ? String(it.kg).replace('.', ',') : ''} placeholder={e.cal ? 'corpo' : '0'} onChangeText={(t) => setItem(i, { kg: parseNum(t) })} /></View>
                 <View style={{ flex: 1 }}><Field label="Descanso (s)" keyboardType="number-pad" defaultValue={String(it.rest)} onChangeText={(t) => setItem(i, { rest: Math.round(parseNum(t)) })} /></View>
               </Row>
+              </>)}
             </Card>
           );
         })}

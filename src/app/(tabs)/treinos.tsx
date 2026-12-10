@@ -38,7 +38,8 @@ export default function Workouts() {
                 {exs.length > 5 ? <Tag label={`+${exs.length - 5}`} /> : null}
               </Row>
             ) : null}
-            <T v="smallMuted">{`${count(exs.length, 'exercício', 'exercícios')} · ${count(sets, 'série', 'séries')}${groups ? ' · ' + groups : ''}`}</T>
+            {/* treino só de cardio não tem séries: não mostra "0 séries" */}
+            <T v="smallMuted">{`${count(exs.length, 'exercício', 'exercícios')}${sets ? ' · ' + count(sets, 'série', 'séries') : ''}${groups ? ' · ' + groups : ''}`}</T>
             <Row>
               <Btn title={s.active?.workoutId === w.id ? 'Continuar' : 'Iniciar'} icon="play" kind="primary" style={{ flex: 1 }} disabled={!exs.length} onPress={() => start(w.id)} />
               <Btn title="Editar" kind="ghost" onPress={() => router.push(`/treino/${w.id}`)} />

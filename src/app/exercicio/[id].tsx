@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { isCardio } from '@/data/catalog';
 import { FigureAnimated, FigureCover } from '@/figure/Figure';
 import { addToWorkout, count, findExercise, GROUP_NAME, uid } from '@/store/model';
 import { useStore } from '@/store/store';
+import { CardioFooter } from '@/ui/cardio';
 import { Btn, Card, Confirm, ConfirmState, Footer, Row, Seg, Sheet, T, Tag, TopBar } from '@/ui/components';
 import { Icon } from '@/ui/icons';
 import { useColors } from '@/ui/theme';
@@ -20,6 +22,7 @@ export default function ExerciseDetail() {
     return (<View style={{ flex: 1, backgroundColor: c.bg }}><TopBar title="Exercício" onBack={() => router.back()} /><View style={{ padding: 16 }}><T v="muted">Este exercício não existe mais.</T></View></View>);
   }
   const locs = e.loc.map((l) => (l === 'academia' ? 'Academia' : 'Casa')).join(' e ');
+  const cardio = isCardio(e);
   const addTo = (wid: string) => {
     const target = wid === 'new' ? { id: uid(), name: 'Novo treino', items: [] } : s.workouts.find((w) => w.id === wid);
     if (!target) return;
@@ -49,14 +52,17 @@ export default function ExerciseDetail() {
           {e.groups.filter((g) => GROUP_NAME[g]).map((g) => <Tag key={g} label={GROUP_NAME[g]} tone="accent" />)}
           <Tag label={locs} /><Tag label={e.diff} />{e.cal ? <Tag label="Calistenia" tone="good" /> : null}
         </Row>
+        {cardio ? (
+          <Card flat><T v="small">Cardio é só cronômetro: marque o tempo aqui embaixo (ou dentro do treino). O tempo aparece em Relatórios → Cardio.</T></Card>
+        ) : null}
         <Card>
-          <MRow color={c.muscle} label="Principal" value={e.prim} bold />
-          <MRow color={c.muscle2} label="Secundários" value={e.sec} />
+          <MRow color={c.muscle} label={cardio ? 'Trabalha' : 'Principal'} value={e.prim} bold />
+          <MRow color={c.muscle2} label={cardio ? 'Músculos' : 'Secundários'} value={e.sec} />
           <MRow color={c['fig-metal']} label="Equipamento" value={e.equip} />
         </Card>
-        <Section title="Posição inicial"><T>{e.start}</T></Section>
+        <Section title={cardio ? 'Antes de começar' : 'Posição inicial'}><T>{e.start}</T></Section>
         {e.steps.length ? (
-          <Section title="Execução">
+          <Section title={cardio ? 'Como fazer' : 'Execução'}>
             {e.steps.map((st, i) => (
               <Row key={i} style={{ alignItems: 'flex-start' }}>
                 <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}><T v="semi" style={{ color: c.accent, fontSize: 13 }}>{i + 1}</T></View>
@@ -72,7 +78,7 @@ export default function ExerciseDetail() {
         <T v="smallMuted">{`Arquivo de capa: ${e.image}`}</T>
         {e.custom ? <Btn title="Excluir este exercício" kind="danger" icon="trash" onPress={remove} /> : null}
       </ScrollView>
-      <Footer><Btn title="Adicionar ao treino" icon="plus" kind="primary" style={{ flex: 1 }} onPress={() => setPick(true)} /></Footer>
+      {cardio ? <CardioFooter ex={e} /> : <Footer><Btn title="Adicionar ao treino" icon="plus" kind="primary" style={{ flex: 1 }} onPress={() => setPick(true)} /></Footer>}
       <Sheet visible={pick} onClose={() => setPick(false)}>
         <T v="h2">{`Adicionar "${e.name}"`}</T>
         <T v="smallMuted">Escolha o treino:</T>

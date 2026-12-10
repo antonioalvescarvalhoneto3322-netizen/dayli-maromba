@@ -7,7 +7,9 @@ Feito com **Expo (React Native) + TypeScript**: um único código gera o app par
 ## O que o app faz
 
 - **Tela inicial com o nome da pessoa.** O nome aparece nos relatórios ("Parabéns, Antonio! Você evoluiu.") e no resumo de cada treino.
-- **Catálogo com 174 exercícios.** Abrange Bíceps, Tríceps, Antebraços, Peito, Costas, Dorsais, Ombros, Quadríceps, Posterior, Glúteos, Panturrilha e Abdômen, sem duplicatas, mais extras de calistenia. Tem busca e filtros por grupo, local (academia ou casa), equipamento e "Calistenia". Cada exercício traz ilustração animada, músculos principal e secundários, posição inicial, execução, respiração, erros comuns e orientações de segurança.
+- **Catálogo com 183 exercícios.** Abrange Bíceps, Tríceps, Antebraços, Peito, Costas, Dorsais, Ombros, Quadríceps, Posterior, Glúteos, Panturrilha, Abdômen e Cardio, sem duplicatas, mais extras de calistenia. A busca aceita as palavras em qualquer ordem e sem acento ("remada maquina" acha "Remada na máquina") e também olha o equipamento; há filtros por grupo, local (academia ou casa), equipamento e "Calistenia". Cada exercício traz animação, músculos principal e secundários, posição inicial, execução, respiração, erros comuns e orientações de segurança.
+- **Animações.** Todos os exercícios se mexem: os de força vão e voltam (esforço mais rápido, volta mais lenta), os isométricos entram na posição e seguram com um cronômetro no canto, e o cardio anda em ciclo contínuo (esteira, bike e escada com o aparelho em movimento). A animação para sozinha quando a tela sai de foco e respeita o "reduzir movimento" do celular.
+- **Cardio só com cronômetro.** No Catálogo, a categoria Cardio tem Esteira, Bike e Escada. Eles não têm séries, repetições nem carga: só o cronômetro, na tela do aparelho, dentro do treino ou na aba Timer. Enquanto o cronômetro roda, uma barra lembra disso nas abas.
 - **Adicionar exercício.** Se o exercício não está no catálogo, a pessoa informa o nome e a categoria e ele passa a fazer parte do catálogo, dos treinos e dos relatórios. O app bloqueia nomes repetidos.
 - **Treinos.** Para cada exercício a pessoa define séries, repetições, carga e tempo de descanso.
 - **Treino em andamento.**
@@ -15,12 +17,10 @@ Feito com **Expo (React Native) + TypeScript**: um único código gera o app par
   - O descanso começa sozinho quando a pessoa marca uma série como feita. Com o app em segundo plano, o celular avisa quando o descanso acaba.
   - A tela não apaga durante o treino.
   - Se o app for fechado no meio do treino, o treino continua de onde parou.
-- **Cronômetro de cardio** (esteira, bicicleta, corrida etc.) e **cronômetro de descanso avulso**.
-- **Relatórios:**
-  - carga levantada por semana;
-  - frequência, com calendário de 8 semanas e sequência de dias;
-  - marcas pessoais em kg;
-  - cardio por semana.
+- **Cronômetro de cardio** (Esteira, Bike, Escada, corrida etc.) e **cronômetro de descanso avulso**.
+- **Relatórios**, em duas partes:
+  - Musculação: carga levantada por semana; frequência, com calendário de 8 semanas e sequência de dias; marcas pessoais em kg.
+  - Cardio: tempo total, minutos na semana (comparando com a anterior), sessões, maior sessão, tempo por aparelho, minutos por semana e últimas sessões.
 - **Dias de descanso**, fixos na semana ou marcados só para hoje.
 - **Backup.** Em Ajustes, "Fazer backup agora" gera um arquivo e abre o menu de compartilhar (Google Drive, WhatsApp, e-mail…). "Restaurar de um arquivo" traz tudo de volta, por exemplo num celular novo.
 - **Privacidade.** Sem login, anúncios ou coleta de dados. A política está em Ajustes e em `docs/politica-de-privacidade.md`.
@@ -84,7 +84,9 @@ Leia o QR code com o app **Expo Go** (mesma rede Wi-Fi) ou aperte `w` para abrir
 |---|---|
 | `src/app/` | Telas, uma por arquivo (Expo Router). `(tabs)/` são as 5 abas. |
 | `src/data/catalog.ts` | Catálogo de exercícios. Para incluir um exercício, acrescente uma linha `E(...)`. O `id` também é o nome do arquivo de capa (`<id>.webp`). |
-| `src/figure/engine.js` | Motor das ilustrações: boneco articulado com IK, com o músculo principal em vermelho e os secundários em rosa. |
+| `src/figure/engine.js` | Motor das ilustrações: boneco articulado com IK, com o músculo principal em vermelho e os secundários em rosa. Cada movimento é um template (poses A e B, ciclo contínuo ou isométrico). |
+| `src/figure/timing.ts`, `src/figure/Figure.tsx` | Ritmo da animação e o componente que a desenha (quadros guardados depois da primeira volta). |
+| `src/ui/cardio.tsx`, `src/ui/CardioReport.tsx` | Cronômetro de cardio e a parte de Cardio dos relatórios. |
 | `src/store/model.ts` | Regras puras e testadas: dias de treino, descanso e falta, sequência, lembretes, recordes, relatórios e criação de exercício. |
 | `src/store/store.tsx` | Estado do app, salvamento automático, lembretes e descanso. |
 | `src/store/storage.ts` | Salvamento no aparelho com SQLite (`expo-sqlite/kv-store`). Na versão web usa `localStorage`. |

@@ -1,20 +1,25 @@
 /* Modelo de dados e regras do app. Tudo aqui é puro (sem React, sem armazenamento),
  * para poder ser testado. "now" é sempre um parâmetro. */
-import { EXERCISES, Exercise, GROUPS, GroupId } from '@/data/catalog';
+import { EXERCISES, Exercise, GROUPS, GroupId, isCardio } from '@/data/catalog';
 
 export const DAY = 86_400_000;
 
-export type WorkoutItem = { exId: string; sets: number; reps: number; kg: number; rest: number };
+/** cardio: item de cardio (esteira, bike, escada...): só cronômetro, sem séries, repetições, carga nem descanso. */
+export type WorkoutItem = { exId: string; sets: number; reps: number; kg: number; rest: number; cardio?: boolean };
 export type Workout = { id: string; name: string; items: WorkoutItem[] };
 export type SetLog = { exId: string; kg: number; reps: number; done: boolean };
 /** Série do treino em andamento: tem id estável para a tela não confundir séries ao incluir/remover. */
 export type ActiveSet = SetLog & { id: string };
-export type Session = { id: string; workoutId: string; name: string; date: number; sec: number; sets: SetLog[]; volume: number };
-export type Cardio = { id: string; date: number; type: string; sec: number };
-export type ActiveSession = { workoutId: string; name: string; start: number; sets: ActiveSet[]; rest: Record<string, number> };
+export type Session = { id: string; workoutId: string; name: string; date: number; sec: number; sets: SetLog[]; volume: number; cardio?: { exId: string; sec: number }[] };
+/** Sessão de cardio. exId liga ao exercício do catálogo (Esteira, Bike, Escada); registros antigos só têm o nome. */
+export type Cardio = { id: string; date: number; type: string; sec: number; exId?: string };
+/** Cronômetro de um cardio dentro do treino em andamento (acc = segundos já marcados; run = quando foi ligado). */
+export type ActiveCardio = { exId: string; acc: number; run: number | null };
+/** cardio e order não existiam em treinos em andamento salvos por versões anteriores. */
+export type ActiveSession = { workoutId: string; name: string; start: number; sets: ActiveSet[]; rest: Record<string, number>; cardio?: ActiveCardio[]; order?: string[] };
 /** source = id da série que iniciou o descanso (para cancelá-lo se a série for desmarcada). */
 export type RestTimer = { total: number; end: number; notificationId?: string; source?: string };
-export type CardioTimer = { type: string; acc: number; run: number | null };
+export type CardioTimer = { type: string; acc: number; run: number | null; exId?: string };
 
 export type AppState = {
   version: 1;
@@ -78,6 +83,14 @@ export const fmtTime = (secs: number) => {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
   return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(ss).padStart(2, '0');
 };
+/** Duração por extenso e curta: "45 s", "12 min", "1 h 05 min". */
+export const fmtDuration = (secs: number) => {
+  const s = Math.max(0, Math.round(secs));
+  if (s < 60) return `${s} s`;
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+};
 const nf1 = (n: number) => (Math.round(n * 10) / 10).toString().replace('.', ',');
 const thousands = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 export const fmtKg = (n: number) => nf1(n);
@@ -104,24 +117,34 @@ export const normName = (n: string) => n.toLowerCase().normalize('NFD').replace(
 
 export type CatalogFilter = { q: string; group: GroupId | 'todos' | 'calistenia'; loc: 'todos' | 'academia' | 'casa'; gear: string };
 export const emptyFilter: CatalogFilter = { q: '', group: 'todos', loc: 'todos', gear: 'todos' };
+// palavras que não ajudam a achar o exercício ("remada na máquina" = "remada máquina")
+const STOP = new Set(['a', 'o', 'e', 'de', 'da', 'do', 'das', 'dos', 'com', 'na', 'no', 'nas', 'nos', 'em', 'para']);
+/** Busca por palavras, em qualquer ordem e sem acento: "remada maquina" acha "Remada na máquina" e "Remada articulada
+ * na máquina". Também procura no equipamento ("polia", "banco"); quem tem as palavras no nome aparece primeiro. */
 export function filterExercises(list: Exercise[], f: CatalogFilter) {
-  const q = normName(f.q);
-  return list.filter((e) => {
+  const words = normName(f.q).split(' ').filter((w) => w && !STOP.has(w));
+  const out = list.filter((e) => {
     if (f.group === 'calistenia') { if (!e.cal) return false; } else if (f.group !== 'todos' && !e.groups.includes(f.group)) return false;
     if (f.loc !== 'todos' && !e.loc.includes(f.loc)) return false;
     if (f.gear !== 'todos' && e.gear !== f.gear) return false;
-    if (q && !normName(e.name).includes(q)) return false;
+    if (words.length) {
+      const hay = normName(e.name + ' ' + e.equip);
+      if (!words.every((w) => hay.includes(w))) return false;
+    }
     return true;
   });
+  if (!words.length) return out;
+  const inName = (e: Exercise) => { const n = normName(e.name); return words.every((w) => n.includes(w)); };
+  return [...out.filter(inName), ...out.filter((e) => !inName(e))];
 }
 
 const TPL_BY_GROUP: Record<GroupId, string> = {
   biceps: 'curl', triceps: 'pushdown', peito: 'pushup', costas: 'row_bent', dorsais: 'pullup', quadriceps: 'squat_air',
-  posterior: 'hinge', gluteos: 'bridge', panturrilha: 'calf_stand', ombros: 'press', antebraco: 'wrist_curl', abdomen: 'crunch',
+  posterior: 'hinge', gluteos: 'bridge', panturrilha: 'calf_stand', ombros: 'press', antebraco: 'wrist_curl', abdomen: 'crunch', cardio: 'jog',
 };
 const PK_BY_GROUP: Record<GroupId, string> = {
   biceps: 'biceps', triceps: 'triceps', peito: 'chest', costas: 'midback', dorsais: 'lats', quadriceps: 'quads', posterior: 'hams',
-  gluteos: 'glutes', panturrilha: 'calves', ombros: 'delts', antebraco: 'forearm', abdomen: 'abs',
+  gluteos: 'glutes', panturrilha: 'calves', ombros: 'delts', antebraco: 'forearm', abdomen: 'abs', cardio: 'quads',
 };
 
 export const EXERCISE_NAME_MAX = 50;
@@ -136,14 +159,25 @@ export function makeCustomExercise(s: AppState, input: NewExerciseInput): { erro
   let id = 'meu-' + normName(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   while (findExercise(s, id)) id += '-2';
   const g = input.group;
+  const loc = input.loc.split('').map((c) => (c === 'a' ? 'academia' : 'casa')) as Exercise['loc'];
+  const base = { id, name, groups: [g], group: g, loc, tpl: TPL_BY_GROUP[g], pk: [PK_BY_GROUP[g]], sk: [], steps: [], err: [], custom: true, image: id + '.webp' };
+  if (g === 'cardio') {
+    // cardio criado pela pessoa (elíptico, corda, corrida...): só cronômetro, como a esteira, a bike e a escada
+    return {
+      exercise: {
+        ...base, gear: 'cd', prim: 'Condicionamento cardiorrespiratório', sec: '—', diff: 'Personalizado', equip: 'Cardio',
+        start: input.desc.trim() || 'Cardio adicionado por você.', resp: 'Respire de forma ritmada, sem prender o ar.',
+        seg: 'Comece devagar e aumente o ritmo aos poucos.', nota: 'Cardio criado por você: só cronômetro. A ilustração é genérica.', cal: false,
+      },
+    };
+  }
   return {
     exercise: {
-      id, name, groups: [g], group: g, loc: input.loc.split('').map((c) => (c === 'a' ? 'academia' : 'casa')) as Exercise['loc'],
-      gear: input.bodyweight ? 'bw' : 'db', tpl: TPL_BY_GROUP[g], pk: [PK_BY_GROUP[g]], sk: [], prim: GROUP_NAME[g], sec: '—',
+      ...base, gear: input.bodyweight ? 'bw' : 'db', prim: GROUP_NAME[g], sec: '—',
       diff: 'Personalizado', equip: input.bodyweight ? 'Peso corporal' : 'Com carga', start: input.desc.trim() || 'Exercício adicionado por você.',
-      steps: [], resp: 'Expire na fase de esforço e inspire no retorno.', err: [],
+      resp: 'Expire na fase de esforço e inspire no retorno.',
       seg: 'Escolha uma carga e uma amplitude adequadas à sua capacidade.', nota: 'Exercício criado por você. A ilustração é genérica do grupo muscular.',
-      cal: input.bodyweight, custom: true, image: id + '.webp',
+      cal: input.bodyweight,
     },
   };
 }
@@ -153,7 +187,10 @@ export const volumeOf = (sets: SetLog[]) => sets.filter((x) => x.done).reduce((a
 
 export function addToWorkout(w: Workout, ex: Exercise): Workout {
   if (w.items.some((i) => i.exId === ex.id)) return w;
-  return { ...w, items: [...w.items, { exId: ex.id, sets: 3, reps: ex.cal ? 12 : 10, kg: 0, rest: 90 }] };
+  const item: WorkoutItem = isCardio(ex)
+    ? { exId: ex.id, sets: 0, reps: 0, kg: 0, rest: 0, cardio: true }
+    : { exId: ex.id, sets: 3, reps: ex.cal ? 12 : 10, kg: 0, rest: 90 };
+  return { ...w, items: [...w.items, item] };
 }
 
 /** Coloca ou tira o exercício do treino. Idempotente: repetir a mesma operação não duplica nem falha. */
@@ -179,11 +216,42 @@ export function validateWorkoutName(raw: string): { ok: true; name: string } | {
 export function startActive(w: Workout, now: number): ActiveSession {
   const sets: ActiveSet[] = [];
   const rest: Record<string, number> = {};
+  const cardio: ActiveCardio[] = [];
   for (const it of w.items) {
+    if (it.cardio) { cardio.push({ exId: it.exId, acc: 0, run: null }); continue; }
     rest[it.exId] = it.rest;
     for (let i = 0; i < it.sets; i++) sets.push({ id: uid(), exId: it.exId, kg: it.kg || 0, reps: it.reps, done: false });
   }
-  return { workoutId: w.id, name: w.name, start: now, sets, rest };
+  return { workoutId: w.id, name: w.name, start: now, sets, rest, cardio, order: w.items.map((i) => i.exId) };
+}
+
+// ---------- cardio dentro do treino (só cronômetro) ----------
+/** Segundos marcados no cronômetro (contando o trecho que está rodando agora). */
+export const cardioElapsed = (c: { acc: number; run: number | null }, now: number) => c.acc + (c.run ? Math.max(0, now - c.run) / 1000 : 0);
+
+/** Liga ou pausa o cronômetro de um cardio do treino. Ligar um pausa o outro que estiver rodando (um aparelho por vez). */
+export function toggleSessionCardio(a: ActiveSession, exId: string, now: number): ActiveSession {
+  const list = a.cardio ?? [];
+  const cur = list.find((c) => c.exId === exId);
+  if (!cur) return a;
+  const starting = !cur.run;
+  return {
+    ...a,
+    cardio: list.map((c) => {
+      if (c.exId === exId) return starting ? { ...c, run: now } : { ...c, acc: cardioElapsed(c, now), run: null };
+      return starting && c.run ? { ...c, acc: cardioElapsed(c, now), run: null } : c;
+    }),
+  };
+}
+
+export function resetSessionCardio(a: ActiveSession, exId: string): ActiveSession {
+  return { ...a, cardio: (a.cardio ?? []).map((c) => (c.exId === exId ? { ...c, acc: 0, run: null } : c)) };
+}
+
+/** Ordem dos exercícios na tela do treino: a do treino, sem perder exercícios que só existam nas séries. */
+export function activeOrder(a: ActiveSession): string[] {
+  const ids = [...(a.order ?? []), ...a.sets.map((x) => x.exId), ...(a.cardio ?? []).map((c) => c.exId)];
+  return [...new Set(ids)];
 }
 
 // ---------- séries do treino em andamento (sempre por id, nunca por posição) ----------
@@ -225,15 +293,21 @@ export function bestByExercise(sessions: Session[]) {
   return best;
 }
 
-/** Fecha o treino em andamento. Devolve a sessão salva e as novas marcas pessoais. */
-export function finishActive(s: AppState, now: number): { state: AppState; session: Session; prs: { exId: string; kg: number }[] } | null {
+/** Fecha o treino em andamento. Devolve a sessão salva, as novas marcas pessoais e o cardio marcado.
+ * O tempo de cada cardio do treino vira uma sessão de cardio (aparece no relatório de cardio).
+ * null = nada feito (nenhuma série marcada e nenhum tempo de cardio). */
+export function finishActive(s: AppState, now: number): { state: AppState; session: Session; prs: { exId: string; kg: number }[]; cardio: Cardio[] } | null {
   const a = s.active;
-  if (!a || !a.sets.some((x) => x.done)) return null;
+  if (!a) return null;
+  const cardioDone = (a.cardio ?? []).map((c) => ({ exId: c.exId, sec: Math.round(cardioElapsed(c, now)) })).filter((c) => c.sec >= 1);
+  if (!a.sets.some((x) => x.done) && !cardioDone.length) return null;
   const prev = bestByExercise(s.sessions);
   const session: Session = { id: uid(), workoutId: a.workoutId, name: a.name, date: a.start, sec: Math.round((now - a.start) / 1000), sets: a.sets.map((x) => ({ exId: x.exId, kg: x.kg, reps: x.reps, done: x.done })), volume: volumeOf(a.sets) };
+  if (cardioDone.length) session.cardio = cardioDone;
+  const cardio: Cardio[] = cardioDone.map((c) => ({ id: uid(), date: a.start, type: findExercise(s, c.exId)?.name ?? 'Cardio', sec: c.sec, exId: c.exId }));
   const mine = bestByExercise([session]);
   const prs = Object.entries(mine).filter(([id, kg]) => kg > (prev[id] ?? 0)).map(([exId, kg]) => ({ exId, kg }));
-  return { state: { ...s, sessions: [...s.sessions, session], active: null, rest: null }, session, prs };
+  return { state: { ...s, sessions: [...s.sessions, session], cardio: [...s.cardio, ...cardio], active: null, rest: null }, session, prs, cardio };
 }
 
 // ---------- dias: treino, descanso, falta ----------
@@ -289,6 +363,51 @@ export function weekly(n: number, now: number, fn: (a: number, b: number) => num
 export const weeklyVolume = (s: AppState, now: number, n = 8) => weekly(n, now, (a, b) => s.sessions.filter((x) => x.date >= a && x.date < b).reduce((t, x) => t + x.volume, 0));
 export const weeklyFrequency = (s: AppState, now: number, n = 8) => weekly(n, now, (a, b) => new Set(s.sessions.filter((x) => x.date >= a && x.date < b).map((x) => dkey(x.date))).size);
 export const weeklyCardioMin = (s: AppState, now: number, n = 8) => weekly(n, now, (a, b) => Math.round(s.cardio.filter((x) => x.date >= a && x.date < b).reduce((t, x) => t + x.sec, 0) / 60));
+
+// ---------- cardio (relatório) ----------
+/** Nomes que o cronômetro de cardio usava antes e que correspondem a aparelhos do catálogo. */
+const CARDIO_ALIAS: Record<string, string> = { bicicleta: 'bike', 'bicicleta ergometrica': 'bike', 'simulador de escada': 'escada' };
+/** A qual exercício de cardio o registro pertence (assim "Bicicleta", de antes, soma junto com "Bike"). */
+export function cardioExId(s: AppState, c: Pick<Cardio, 'type' | 'exId'>): string | undefined {
+  const ok = (id?: string) => (id && isCardio(findExercise(s, id)) ? id : undefined);
+  const n = normName(c.type);
+  return ok(c.exId) ?? ok(CARDIO_ALIAS[n]) ?? allExercises(s).find((e) => isCardio(e) && normName(e.name) === n)?.id;
+}
+/** Nome para mostrar: o do exercício de cardio, quando há um; senão, o que foi gravado. */
+export const cardioName = (s: AppState, c: Pick<Cardio, 'type' | 'exId'>) => {
+  const id = cardioExId(s, c);
+  return (id && findExercise(s, id)?.name) || c.type;
+};
+
+export type CardioTypeStat = { key: string; name: string; exId?: string; sec: number; count: number; last: number };
+export type CardioReport = {
+  totalSec: number; count: number; weekSec: number; prevWeekSec: number; longest: number;
+  byType: CardioTypeStat[]; recent: (Cardio & { name: string })[];
+};
+/** Resumo do cardio nas últimas `weeks` semanas (incluindo a atual): total, semana, por aparelho e últimas sessões. */
+export function cardioReport(s: AppState, now: number, weeks = 8): CardioReport {
+  const ws = weekStart(now), next = addDays(ws, 7);
+  const between = (a: number, b: number) => s.cardio.filter((x) => x.date >= a && x.date < b);
+  const sum = (l: Cardio[]) => l.reduce((t, x) => t + x.sec, 0);
+  const inRange = between(addDays(ws, -7 * (weeks - 1)), next);
+  const map = new Map<string, CardioTypeStat>();
+  for (const x of inRange) {
+    const exId = cardioExId(s, x);
+    const key = exId ?? 'tipo:' + normName(x.type);
+    const st = map.get(key) ?? { key, name: cardioName(s, x), exId, sec: 0, count: 0, last: 0 };
+    st.sec += x.sec;
+    st.count++;
+    st.last = Math.max(st.last, x.date);
+    map.set(key, st);
+  }
+  return {
+    totalSec: sum(inRange), count: inRange.length,
+    weekSec: sum(between(ws, next)), prevWeekSec: sum(between(addDays(ws, -7), ws)),
+    longest: Math.max(0, ...inRange.map((x) => x.sec)),
+    byType: [...map.values()].sort((a, b) => b.sec - a.sec),
+    recent: [...s.cardio].sort((a, b) => b.date - a.date).slice(0, 6).map((x) => ({ ...x, name: cardioName(s, x) })),
+  };
+}
 
 /** Variação da carga total: últimas 4 semanas contra as 4 anteriores (em %). null se não há base. */
 /** Média de dias com treino por semana no período do relatório (padrão: 8 semanas, incluindo a atual).
@@ -351,7 +470,10 @@ export function seedDemo(base: AppState, now: number): AppState {
     const d = addDays(today, -back);
     const wd = new Date(d).getDay();
     if (!(wd in plan)) {
-      if ((wd === 4 || wd === 6) && back % 3 === 0) cardio.push({ id: uid(), date: d + 18.5 * 3_600_000, type: wd === 4 ? 'Esteira' : 'Bicicleta', sec: (20 + (back % 4) * 5) * 60 });
+      if ((wd === 4 || wd === 6) && back % 3 === 0) {
+        const [type, exId] = wd === 4 ? ['Esteira', 'esteira'] : ['Bike', 'bike'];
+        cardio.push({ id: uid(), date: d + 18.5 * 3_600_000, type, exId, sec: (20 + (back % 4) * 5) * 60 });
+      }
       continue;
     }
     if (back % 11 === 0) continue; // algumas faltas
@@ -364,7 +486,7 @@ export function seedDemo(base: AppState, now: number): AppState {
     }
     const start = d + 7 * 3_600_000 + (back % 3) * 1_800_000;
     sessions.push({ id: uid(), workoutId: w.id, name: w.name, date: start, sec: (48 + (back % 5) * 6) * 60, sets, volume: volumeOf(sets) });
-    if (wd === 5 && back % 2 === 0) cardio.push({ id: uid(), date: start + 4_000_000, type: 'Corrida', sec: 18 * 60 });
+    if (wd === 5 && back % 2 === 0) cardio.push({ id: uid(), date: start + 4_000_000, type: 'Escada', exId: 'escada', sec: 15 * 60 });
   }
   return { ...base, workouts, sessions, cardio, restWeekdays: [0, 4, 6], demo: true };
 }

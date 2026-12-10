@@ -22,17 +22,17 @@ Tudo o que a Play Console pede para publicar, já preenchido. Copie e cole nos c
 **Descrição completa** (até 4000 caracteres)
 > O Daily Maromba é o seu caderno de treinos no celular: simples, rápido e sem cadastro.
 >
-> CATÁLOGO COM 174 EXERCÍCIOS
-> Bíceps, tríceps, antebraços, peito, costas, dorsais, ombros, quadríceps, posterior, glúteos, panturrilha e abdômen, para academia e para casa. Cada exercício tem ilustração animada com o músculo trabalhado em destaque, posição inicial, execução passo a passo, respiração, erros comuns e orientações de segurança. Filtre por grupo muscular, local, equipamento ou calistenia, e adicione seus próprios exercícios.
+> CATÁLOGO COM 183 EXERCÍCIOS
+> Bíceps, tríceps, antebraços, peito, costas, dorsais, ombros, quadríceps, posterior, glúteos, panturrilha, abdômen e cardio, para academia e para casa. Cada exercício tem animação com o músculo trabalhado em destaque, posição inicial, execução passo a passo, respiração, erros comuns e orientações de segurança. Filtre por grupo muscular, local, equipamento ou calistenia, e adicione seus próprios exercícios.
 >
 > TREINOS DO SEU JEITO
 > Monte treinos com séries, repetições, carga e tempo de descanso. Durante o treino, o cronômetro marca o tempo total e o descanso começa sozinho quando você conclui uma série. O celular avisa quando o descanso acaba, mesmo com o app em segundo plano.
 >
 > SUA EVOLUÇÃO
-> Relatórios de carga levantada por semana, frequência com calendário, sequência de dias, marcas pessoais em kg por exercício e minutos de cardio.
+> Relatórios de carga levantada por semana, frequência com calendário, sequência de dias e marcas pessoais em kg por exercício. O cardio tem um relatório só dele: tempo total, minutos por semana e tempo em cada aparelho.
 >
 > CARDIO E DESCANSO
-> Cronômetro de cardio para esteira, bicicleta, corrida e mais, e cronômetro de descanso avulso.
+> Esteira, bike e escada só com cronômetro: marque o tempo na tela do aparelho ou dentro do treino. Também há cronômetro de descanso avulso.
 >
 > "CADÊ VOCÊ?"
 > Marque seus dias de descanso. Se um dia de treino passar sem treino, o app te chama de volta.

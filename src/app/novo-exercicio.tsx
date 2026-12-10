@@ -49,8 +49,10 @@ export default function NewExercise() {
         <Card flat>
           <Btn title={more ? 'Menos detalhes' : 'Mais detalhes (opcional)'} kind="ghost" small onPress={() => setMore((m) => !m)} />
           {more ? (<>
-            <T v="smallMuted">Tipo</T>
-            <Seg options={[['load', 'Com carga (kg)'], ['bw', 'Calistenia']]} value={type} onChange={setType} />
+            {group === 'cardio' ? <T v="smallMuted">Cardio é só cronômetro: sem séries, repetições nem carga.</T> : (<>
+              <T v="smallMuted">Tipo</T>
+              <Seg options={[['load', 'Com carga (kg)'], ['bw', 'Calistenia']]} value={type} onChange={setType} />
+            </>)}
             <T v="smallMuted">Local</T>
             <Seg options={[['ac', 'Academia e casa'], ['a', 'Academia'], ['c', 'Casa']]} value={loc} onChange={setLoc} />
             <Field label="Como fazer" value={desc} onChangeText={setDesc} placeholder="Descrição curta da execução" maxLength={200} multiline style={{ minHeight: 70, paddingTop: 10 }} />
