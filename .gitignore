@@ -42,3 +42,10 @@ yarn-error.*
 
 # generated native folders
 /android
+
+# figura3d (gerador das ilustrações 3D): dependências e arquivos que o próprio pipeline recria
+tools/figura3d/node_modules/
+tools/figura3d/dl/
+tools/figura3d/build/
+tools/figura3d/out/
+tools/figura3d/qa/

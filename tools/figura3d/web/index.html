@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Daily Maromba 3D figure</title>
+<style>html,body{margin:0;background:#EEF1F6}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+import { boot } from './app.js';
+window.__ready = boot().then(() => true).catch((e) => { console.error(e); window.__err = String(e && e.stack || e); return false; });
+</script>
+</body>
+</html>

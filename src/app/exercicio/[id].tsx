@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { isCardio } from '@/data/catalog';
-import { FigureAnimated, FigureCover } from '@/figure/Figure';
+import { FigureAnimated, FigureDiagram } from '@/figure/Figure';
 import { addToWorkout, count, findExercise, GROUP_NAME, uid } from '@/store/model';
 import { useStore } from '@/store/store';
 import { CardioFooter } from '@/ui/cardio';
@@ -45,7 +45,7 @@ export default function ExerciseDetail() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <TopBar title={e.name} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 28 }}>
-        <View style={{ borderRadius: 14, overflow: 'hidden' }}>{mode === 'anim' ? <FigureAnimated ex={e} /> : <FigureCover ex={e} />}</View>
+        <View style={{ borderRadius: 14, overflow: 'hidden' }}>{mode === 'anim' ? <FigureAnimated ex={e} /> : <FigureDiagram ex={e} />}</View>
         <Seg options={[['anim', 'Animação'], ['still', 'Início e fim']]} value={mode} onChange={setMode} />
         <T v="h1" style={{ fontSize: 30, lineHeight: 32 }}>{e.name}</T>
         <Row wrap gap={6}>

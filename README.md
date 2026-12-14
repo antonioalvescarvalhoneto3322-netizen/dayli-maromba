@@ -8,7 +8,7 @@ Feito com **Expo (React Native) + TypeScript**: um único código gera o app par
 
 - **Tela inicial com o nome da pessoa.** O nome aparece nos relatórios ("Parabéns, Antonio! Você evoluiu.") e no resumo de cada treino.
 - **Catálogo com 183 exercícios.** Abrange Bíceps, Tríceps, Antebraços, Peito, Costas, Dorsais, Ombros, Quadríceps, Posterior, Glúteos, Panturrilha, Abdômen e Cardio, sem duplicatas, mais extras de calistenia. A busca aceita as palavras em qualquer ordem e sem acento ("remada maquina" acha "Remada na máquina") e também olha o equipamento; há filtros por grupo, local (academia ou casa), equipamento e "Calistenia". Cada exercício traz animação, músculos principal e secundários, posição inicial, execução, respiração, erros comuns e orientações de segurança.
-- **Animações.** Todos os exercícios se mexem: os de força vão e voltam (esforço mais rápido, volta mais lenta), os isométricos entram na posição e seguram com um cronômetro no canto, e o cardio anda em ciclo contínuo (esteira, bike e escada com o aparelho em movimento). A animação para sozinha quando a tela sai de foco e respeita o "reduzir movimento" do celular.
+- **Animações em 3D.** Um atleta 3D realista mostra cada exercício (ver "Ilustrações em 3D" abaixo). Todos se mexem: os de força vão e voltam (esforço mais rápido, volta mais lenta), os isométricos entram na posição e seguram com um cronômetro no canto, e o cardio anda em ciclo contínuo (esteira, bike e escada com o aparelho em movimento). A animação para sozinha quando a tela sai de foco e respeita o "reduzir movimento" do celular.
 - **Cardio só com cronômetro.** No Catálogo, a categoria Cardio tem Esteira, Bike e Escada. Eles não têm séries, repetições nem carga: só o cronômetro, na tela do aparelho, dentro do treino ou na aba Timer. Enquanto o cronômetro roda, uma barra lembra disso nas abas.
 - **Adicionar exercício.** Se o exercício não está no catálogo, a pessoa informa o nome e a categoria e ele passa a fazer parte do catálogo, dos treinos e dos relatórios. O app bloqueia nomes repetidos.
 - **Treinos.** Para cada exercício a pessoa define séries, repetições, carga e tempo de descanso.
@@ -84,8 +84,10 @@ Leia o QR code com o app **Expo Go** (mesma rede Wi-Fi) ou aperte `w` para abrir
 |---|---|
 | `src/app/` | Telas, uma por arquivo (Expo Router). `(tabs)/` são as 5 abas. |
 | `src/data/catalog.ts` | Catálogo de exercícios. Para incluir um exercício, acrescente uma linha `E(...)`. O `id` também é o nome do arquivo de capa (`<id>.webp`). |
-| `src/figure/engine.js` | Motor das ilustrações: boneco articulado com IK, com o músculo principal em vermelho e os secundários em rosa. Cada movimento é um template (poses A e B, ciclo contínuo ou isométrico). |
-| `src/figure/timing.ts`, `src/figure/Figure.tsx` | Ritmo da animação e o componente que a desenha (quadros guardados depois da primeira volta). |
+| `src/figure/engine.js` | Motor 2D: boneco articulado com IK, com o músculo principal em vermelho e os secundários em rosa. Cada movimento é um template (poses A e B, ciclo contínuo ou isométrico). É a fonte das poses do 3D, o diagrama "Início e fim" e a reserva quando falta a imagem 3D. |
+| `src/figure/Figure.tsx`, `src/figure/timing.ts` | Mostra a ilustração: o 3D pré-renderizado (expo-image) ou o desenho 2D, no ritmo de cada exercício. |
+| `assets/ex3d/`, `src/figure/ex3d.generated.ts` | Ilustrações 3D (capa e animação WebP de cada exercício) e o mapa que o app usa, gerado por `node tools/gerar-mapa-3d.mjs`. |
+| `tools/figura3d/` | Gerador das ilustrações 3D (fora do app). Ver o README de lá e `TAREFA-WEB.md` para continuar no Claude Code na web. |
 | `src/ui/cardio.tsx`, `src/ui/CardioReport.tsx` | Cronômetro de cardio e a parte de Cardio dos relatórios. |
 | `src/store/model.ts` | Regras puras e testadas: dias de treino, descanso e falta, sequência, lembretes, recordes, relatórios e criação de exercício. |
 | `src/store/store.tsx` | Estado do app, salvamento automático, lembretes e descanso. |
@@ -99,15 +101,19 @@ Leia o QR code com o app **Expo Go** (mesma rede Wi-Fi) ou aperte `w` para abrir
 | `docs/` | Política de privacidade e material da Play Store (`docs/loja/`). |
 | `prototype/` | Protótipo HTML aprovado (referência visual). |
 
-## Ilustrações em 3D (opções)
+## Ilustrações em 3D
 
-As capas atuais são desenhadas pelo próprio app. Para trocar por 3D, basta gerar uma imagem por exercício com o nome `<id>.webp`:
+Todos os exercícios (e os criados pela pessoa, com uma figura genérica do grupo) têm um atleta 3D realista: capa
+nas listas e animação em loop na tela do exercício. As imagens são feitas fora do app por `tools/figura3d/`
+(three.js + Chrome sem janela) e vão para `assets/ex3d/` (cerca de 13 MB, WebP 360×360). O corpo vem do MakeHuman,
+liberado em **CC0** (uso comercial livre, sem atribuição); roupa, tênis, cabelo e aparelhos são próprios. Nenhum
+modelo, textura ou imagem de outros apps é usado.
 
-1. **Imagens geradas por IA** a partir do prompt padrão da especificação. É a opção mais rápida, mas cada imagem precisa ser revisada (pegada, equipamento, ângulos).
-2. **Biblioteca 3D licenciada**, como Gymvisual ou ExerciseDB. Tem custo e nem todo exercício existe lá.
-3. **Personagem 3D próprio no Blender**, com animações exportadas como imagem e vídeo curto. Dá a melhor qualidade e é a opção com mais trabalho.
+As poses saem dos mesmos templates do motor 2D: ao mudar um template, renderize de novo os exercícios afetados (ver
+`tools/figura3d/README.md`), rode `node tools/gerar-mapa-3d.mjs` e os testes. O teste `__tests__/ex3d.test.ts`
+garante que todo exercício do catálogo tem capa e animação e que o total cabe no APK.
 
 ## Próximos passos sugeridos
 
-- Capas 3D.
+- Refinar as animações 3D mais fracas (roteiro pronto em `tools/figura3d/TAREFA-WEB.md`).
 - Versão para iPhone (TestFlight).

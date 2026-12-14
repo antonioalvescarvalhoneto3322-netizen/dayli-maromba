@@ -1,0 +1,1042 @@
+{
+ "_custom-abdomen-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 49.9
+ },
+ "_custom-abdomen-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 55.3
+ },
+ "_custom-antebraco-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 24.0
+ },
+ "_custom-antebraco-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 42.8
+ },
+ "_custom-biceps-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 34.9
+ },
+ "_custom-biceps-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 40.2
+ },
+ "_custom-cardio-cd": {
+  "frames": 16,
+  "periodMs": 800,
+  "kb": 50.8
+ },
+ "_custom-costas-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 50.7
+ },
+ "_custom-costas-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 61.5
+ },
+ "_custom-dorsais-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 63.5
+ },
+ "_custom-dorsais-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 61.4
+ },
+ "_custom-gluteos-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 64.6
+ },
+ "_custom-gluteos-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 63.2
+ },
+ "_custom-ombros-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 43.6
+ },
+ "_custom-ombros-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 51.6
+ },
+ "_custom-panturrilha-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 55.6
+ },
+ "_custom-panturrilha-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 59.5
+ },
+ "_custom-peito-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 70.6
+ },
+ "_custom-peito-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 60.8
+ },
+ "_custom-posterior-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 61.3
+ },
+ "_custom-posterior-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 65.9
+ },
+ "_custom-quadriceps-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 69.7
+ },
+ "_custom-quadriceps-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 75.1
+ },
+ "_custom-triceps-bw": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 70.4
+ },
+ "_custom-triceps-db": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 29.7
+ },
+ "abdominal-banco-declinado": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 66.3
+ },
+ "abdominal-bicicleta": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 66.9
+ },
+ "abdominal-infra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 39.4
+ },
+ "abdominal-polia": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 50.2
+ },
+ "abdominal-supra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 50.0
+ },
+ "abducao-quadril-deitada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 34.1
+ },
+ "abducao-quadril-polia": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 26.4
+ },
+ "afundo-alternado": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 60.9
+ },
+ "afundo-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 65.5
+ },
+ "afundo-reverso": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 60.6
+ },
+ "agachamento-bulgaro": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 68.2
+ },
+ "agachamento-elastico": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 81.1
+ },
+ "agachamento-frontal": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 79.1
+ },
+ "agachamento-goblet": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 67.2
+ },
+ "agachamento-hack": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 87.8
+ },
+ "agachamento-isometrico-parede": {
+  "frames": 17,
+  "periodMs": 4601,
+  "kb": 38.7
+ },
+ "agachamento-livre": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 69.6
+ },
+ "agachamento-livre-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 77.0
+ },
+ "agachamento-mochila": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 70.8
+ },
+ "agachamento-pausa": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 69.5
+ },
+ "agachamento-salto": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 54.2
+ },
+ "agachamento-smith": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 90.5
+ },
+ "agachamento-sumo": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 68.1
+ },
+ "avanco-alternado": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 60.8
+ },
+ "barra-fixa-pronada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 63.4
+ },
+ "barra-fixa-supinada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 61.1
+ },
+ "barra-negativa": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 63.2
+ },
+ "bike": {
+  "frames": 16,
+  "periodMs": 1008,
+  "kb": 68.5
+ },
+ "bird-dog": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 52.6
+ },
+ "cadeira-abdutora": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 57.5
+ },
+ "cadeira-extensora": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 100.7
+ },
+ "cadeira-flexora": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 94.6
+ },
+ "caminhada-lateral-miniband": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 73.9
+ },
+ "chest-press-maquina": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 75.8
+ },
+ "coice-maquina": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 51.4
+ },
+ "coice-polia": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 73.6
+ },
+ "coice-quatro-apoios": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 43.8
+ },
+ "crossover-elastico": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 56.1
+ },
+ "crossover-polia-alta": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 51.1
+ },
+ "crossover-polia-baixa": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 62.7
+ },
+ "crucifixo-chao": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 62.8
+ },
+ "crucifixo-inclinado": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 58.1
+ },
+ "crucifixo-inverso": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 67.0
+ },
+ "crucifixo-inverso-maquina": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 52.6
+ },
+ "crucifixo-reto-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 82.8
+ },
+ "dead-bug": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 53.1
+ },
+ "desenvolvimento-arnold": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 48.4
+ },
+ "desenvolvimento-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 55.5
+ },
+ "desenvolvimento-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 51.4
+ },
+ "desenvolvimento-maquina": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 55.0
+ },
+ "donkey-kick-elastico": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 46.8
+ },
+ "elevacao-frontal-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 51.9
+ },
+ "elevacao-frontal-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 41.3
+ },
+ "elevacao-lateral-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 50.1
+ },
+ "elevacao-lateral-perna": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 24.5
+ },
+ "elevacao-lateral-polia": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 45.7
+ },
+ "elevacao-panturrilha-em-pe": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 55.6
+ },
+ "elevacao-panturrilha-mochila": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 58.0
+ },
+ "elevacao-pelvica-mochila": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 81.6
+ },
+ "elevacao-pernas-banco-inclinado": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 42.1
+ },
+ "elevacao-pernas-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 65.0
+ },
+ "encolhimento-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 41.5
+ },
+ "encolhimento-mochila": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 44.5
+ },
+ "escada": {
+  "frames": 16,
+  "periodMs": 1296,
+  "kb": 55.4
+ },
+ "esteira": {
+  "frames": 16,
+  "periodMs": 1152,
+  "kb": 66.6
+ },
+ "extensao-lombar-banco": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 44.2
+ },
+ "extensao-punho-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 42.1
+ },
+ "extensao-quadril-banco": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 44.5
+ },
+ "face-pull": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 56.2
+ },
+ "farmers-walk": {
+  "frames": 16,
+  "periodMs": 1296,
+  "kb": 47.4
+ },
+ "fire-hydrant": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 44.5
+ },
+ "flexao-aberta": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 71.1
+ },
+ "flexao-archer": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 71.1
+ },
+ "flexao-declinada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 64.3
+ },
+ "flexao-dedos-mola": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 28.1
+ },
+ "flexao-diamante": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 68.6
+ },
+ "flexao-explosiva": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 71.3
+ },
+ "flexao-fechada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 70.5
+ },
+ "flexao-inclinada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 70.9
+ },
+ "flexao-joelho-elastico": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 50.4
+ },
+ "flexao-joelhos": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 56.9
+ },
+ "flexao-joelhos-toalha": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 69.5
+ },
+ "flexao-nordica-assistida": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 62.9
+ },
+ "flexao-tradicional": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 71.2
+ },
+ "flexora-em-pe": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 38.8
+ },
+ "glute-bridge-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 69.6
+ },
+ "good-morning-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 76.2
+ },
+ "good-morning-sem-peso": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 64.5
+ },
+ "hip-thrust-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 88.4
+ },
+ "leg-press-45": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 85.9
+ },
+ "levantamento-terra-romeno": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 76.4
+ },
+ "mergulho-paralelas": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 66.6
+ },
+ "mesa-flexora": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 42.3
+ },
+ "mesa-flexora-unilateral": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 42.2
+ },
+ "mountain-climber": {
+  "frames": 16,
+  "periodMs": 944,
+  "kb": 58.3
+ },
+ "panturrilha-degrau": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 55.5
+ },
+ "panturrilha-em-pe-maquina": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 65.7
+ },
+ "panturrilha-hack": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 70.5
+ },
+ "panturrilha-isometrica": {
+  "frames": 17,
+  "periodMs": 4601,
+  "kb": 34.0
+ },
+ "panturrilha-joelhos-flexionados": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 70.3
+ },
+ "panturrilha-leg-press": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 31.8
+ },
+ "panturrilha-sentada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 85.9
+ },
+ "panturrilha-sentada-mochila": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 84.8
+ },
+ "panturrilha-smith": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 87.6
+ },
+ "panturrilha-unilateral-em-pe": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 59.2
+ },
+ "passada-lateral-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 63.9
+ },
+ "passada-smith": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 91.3
+ },
+ "peck-deck": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 54.9
+ },
+ "pinca-anilhas": {
+  "frames": 17,
+  "periodMs": 4601,
+  "kb": 38.5
+ },
+ "pistol-squat": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 63.0
+ },
+ "ponte-calcanhares-afastados": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 66.9
+ },
+ "ponte-gluteos": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 64.3
+ },
+ "ponte-gluteos-miniband": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 66.8
+ },
+ "ponte-gluteos-unilateral": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 74.3
+ },
+ "prancha": {
+  "frames": 17,
+  "periodMs": 4601,
+  "kb": 40.2
+ },
+ "pull-through-polia": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 66.3
+ },
+ "pulldown-bracos-estendidos": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 44.7
+ },
+ "pulldown-elastico": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 51.6
+ },
+ "pullover-halter": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 67.8
+ },
+ "pullover-polia": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 42.2
+ },
+ "puxada-alta-maquina": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 86.4
+ },
+ "puxada-articulada-unilateral": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 86.3
+ },
+ "puxada-frontal-aberta": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 51.8
+ },
+ "puxada-frontal-fechada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 48.4
+ },
+ "puxada-supinada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 50.2
+ },
+ "remada-alta": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 49.2
+ },
+ "remada-articulada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 101.2
+ },
+ "remada-baixa-neutra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 63.4
+ },
+ "remada-baixa-polia": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 63.3
+ },
+ "remada-cavalinho": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 66.8
+ },
+ "remada-cavalinho-halter": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 46.4
+ },
+ "remada-curvada-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 71.8
+ },
+ "remada-curvada-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 60.8
+ },
+ "remada-elastico": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 71.6
+ },
+ "remada-invertida": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 78.3
+ },
+ "remada-maquina": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 73.7
+ },
+ "remada-unilateral-halter": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 60.8
+ },
+ "remada-unilateral-mochila": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 67.5
+ },
+ "remada-unilateral-polia": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 60.3
+ },
+ "rosca-alternada-garrafas": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 40.4
+ },
+ "rosca-alternada-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 41.8
+ },
+ "rosca-cabo": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 47.4
+ },
+ "rosca-concentrada": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 60.1
+ },
+ "rosca-direta-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 49.9
+ },
+ "rosca-direta-barra-w": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 45.1
+ },
+ "rosca-direta-elastico": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 61.1
+ },
+ "rosca-inversa-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 50.5
+ },
+ "rosca-isometrica-elastico": {
+  "frames": 17,
+  "periodMs": 4601,
+  "kb": 39.0
+ },
+ "rosca-martelo": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 44.2
+ },
+ "rosca-martelo-corda": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 50.3
+ },
+ "rosca-punho-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 38.7
+ },
+ "rosca-punho-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 42.8
+ },
+ "rosca-punho-inversa": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 39.5
+ },
+ "rosca-scott-barra-w": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 69.7
+ },
+ "rosca-scott-maquina": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 69.5
+ },
+ "rosca-simultanea-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 40.1
+ },
+ "rosca-spider": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 66.0
+ },
+ "step-up": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 51.5
+ },
+ "stiff-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 76.2
+ },
+ "stiff-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 65.8
+ },
+ "stiff-mochila": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 59.2
+ },
+ "superman": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 58.5
+ },
+ "supino-chao-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 60.5
+ },
+ "supino-declinado-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 62.6
+ },
+ "supino-inclinado-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 58.2
+ },
+ "supino-inclinado-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 55.3
+ },
+ "supino-reto-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 84.7
+ },
+ "supino-reto-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 79.9
+ },
+ "suspensao-barra": {
+  "frames": 17,
+  "periodMs": 4601,
+  "kb": 40.2
+ },
+ "triceps-banco": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 71.5
+ },
+ "triceps-coice-halter": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 49.4
+ },
+ "triceps-frances-elastico": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 46.4
+ },
+ "triceps-frances-halter": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 29.6
+ },
+ "triceps-frances-unilateral": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 30.9
+ },
+ "triceps-maquina": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 56.8
+ },
+ "triceps-pulley-barra": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 35.5
+ },
+ "triceps-pulley-corda": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 36.0
+ },
+ "triceps-pulley-elastico": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 38.4
+ },
+ "triceps-supinado-polia": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 36.3
+ },
+ "triceps-testa-barra-w": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 76.6
+ },
+ "triceps-testa-halteres": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 73.5
+ },
+ "triceps-unilateral-polia": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 36.8
+ },
+ "voador-maquina": {
+  "frames": 12,
+  "periodMs": 3402,
+  "kb": 67.0
+ }
+}
