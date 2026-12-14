@@ -45,7 +45,10 @@ Tudo o que a Play Console pede para publicar, já preenchido. Copie e cole nos c
 **Categoria:** Saúde e fitness
 **Tags sugeridas:** Fitness, Academia, Treino
 **E-mail de contato:** _(o seu e-mail de desenvolvedor — obrigatório)_
-**Site / Política de privacidade (URL):** _(obrigatório — ver "Pendências" abaixo)_
+**Política de privacidade (URL):** https://github.com/antonioalvescarvalhoneto3322-netizen/dayli-maromba/blob/HEAD/docs/politica-de-privacidade.md
+**Termos de uso (URL, se pedirem):** https://github.com/antonioalvescarvalhoneto3322-netizen/dayli-maromba/blob/HEAD/docs/termos-de-uso.md
+
+Os dois links abrem a versão do branch principal, mesmo que o nome dele mude (`HEAD`). Funcionam porque o repositório é público.
 
 ## Segurança dos dados (formulário "Data safety")
 
@@ -73,6 +76,6 @@ Justificativa (se pedirem): os dados ficam apenas no armazenamento local do app;
 
 1. **Conta de desenvolvedor do Google Play** (play.google.com/console), com a taxa única de inscrição e verificação de identidade.
 2. **Segredos da chave de assinatura no GitHub** (instruções no arquivo `LEIA-ME.txt` que acompanha a chave). Sem eles, o AAB sai assinado só para testes e a Play Console recusa.
-3. **Publicar a política de privacidade em um endereço público.** O texto está em `docs/politica-de-privacidade.md`. Opções: um repositório público com GitHub Pages, um Google Sites ou o seu próprio site.
+3. **Política de privacidade em endereço público:** feito (link acima, no repositório público). Se um dia o repositório voltar a ser privado, publique o texto de `docs/politica-de-privacidade.md` em outro lugar (GitHub Pages, Google Sites ou site próprio).
 4. **Teste fechado:** contas pessoais novas costumam precisar de um período de teste fechado com testadores antes de liberar a produção. Use a faixa "Teste fechado" com o mesmo AAB.
 5. Na primeira versão, manter o **Play App Signing** ativado (padrão).

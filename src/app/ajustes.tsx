@@ -113,6 +113,7 @@ export default function Settings() {
           <T v="semi">Sobre</T>
           <T v="smallMuted">{`Daily Maromba ${Constants.expoConfig?.version ?? ''} · seus dados ficam só neste aparelho.`}</T>
           <Btn title="Política de privacidade" kind="ghost" onPress={() => router.push('/privacidade')} />
+          <Btn title="Termos de uso" kind="ghost" onPress={() => router.push('/termos')} />
         </Card>
       </ScrollView>
       <Confirm state={confirm} onClose={() => setConfirm(null)} />

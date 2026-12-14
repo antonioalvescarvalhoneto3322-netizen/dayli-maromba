@@ -23,7 +23,7 @@ Feito com **Expo (React Native) + TypeScript**: um único código gera o app par
   - Cardio: tempo total, minutos na semana (comparando com a anterior), sessões, maior sessão, tempo por aparelho, minutos por semana e últimas sessões.
 - **Dias de descanso**, fixos na semana ou marcados só para hoje.
 - **Backup.** Em Ajustes, "Fazer backup agora" gera um arquivo e abre o menu de compartilhar (Google Drive, WhatsApp, e-mail…). "Restaurar de um arquivo" traz tudo de volta, por exemplo num celular novo.
-- **Privacidade.** Sem login, anúncios ou coleta de dados. A política está em Ajustes e em `docs/politica-de-privacidade.md`.
+- **Privacidade e termos de uso.** Sem login, anúncios ou coleta de dados. A Política de privacidade (com a LGPD) e os Termos de uso (com os cuidados de saúde) estão em Ajustes, são citados na tela de boas-vindas e ficam também em `docs/politica-de-privacidade.md` e `docs/termos-de-uso.md`, que servem de link público para a loja.
 - **Notificação "Cadê você?"** No horário escolhido (padrão 20h), em cada dia de treino sem treino registrado, o celular avisa. É uma notificação local: funciona sem internet e com o app fechado, e não dispara em dias de descanso. Ao abrir o app depois de um dia de treino perdido, aparece também um aviso dentro do app.
 
 ## Instalar no celular (Android)

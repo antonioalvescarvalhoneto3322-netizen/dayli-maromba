@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { EXERCISES } from '@/data/catalog';
 import { FigureCover } from '@/figure/Figure';
@@ -7,7 +7,7 @@ import { askPermission } from '@/notifications';
 import { blankState, seedDemo, uid } from '@/store/model';
 import { useStore } from '@/store/store';
 import { Btn, Field, Row, Screen, T } from '@/ui/components';
-import { useColors } from '@/ui/theme';
+import { fonts, useColors } from '@/ui/theme';
 
 const HERO = EXERCISES.find((e) => e.id === 'agachamento-livre-barra')!;
 
@@ -50,6 +50,13 @@ export default function Welcome() {
         </Pressable>
         <Btn title="Começar" kind="primary" onPress={go} />
         <T v="smallMuted" style={{ textAlign: 'center' }}>Vamos pedir permissão para notificações: é assim que o app avisa “Cadê você?” nos dias de treino.</T>
+        <Text style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: c.muted, textAlign: 'center' }}>
+          {'Ao começar, você concorda com os '}
+          <Text onPress={() => router.push('/termos')} accessibilityRole="link" style={{ color: c.accent, fontFamily: fonts.semi }}>Termos de uso</Text>
+          {' e com a '}
+          <Text onPress={() => router.push('/privacidade')} accessibilityRole="link" style={{ color: c.accent, fontFamily: fonts.semi }}>Política de privacidade</Text>
+          {'. As orientações do app não substituem um profissional de saúde.'}
+        </Text>
       </View>
     </Screen>
   );
