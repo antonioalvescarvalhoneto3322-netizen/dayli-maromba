@@ -386,7 +386,10 @@ function cables(ctx, kind) {
         const hd = single || pulls.length === 1 ? hands[h.cableHand || 'R'] : hands[i ? 'R' : 'L'];
         G.add(rod(hd.grip.clone().addScaledVector(across(hd), -5), hd.grip.clone().addScaledVector(across(hd), 5), 1.2, M.grip));
       }
-      G.add(rod(from, anchor, 0.38, M.cable, 8));
+      // cableVia: ponto por onde o cabo passa encostado no corpo (ex.: entre as pernas na rosca saco)
+      const via = h.cableVia && h.cableVia(info, from, anchor);
+      const cr = h.cableR || 0.38;
+      if (via) { G.add(rod(from, via, cr, M.cable, 8)); G.add(rod(via, anchor, cr, M.cable, 8)); } else G.add(rod(from, anchor, cr, M.cable, 8));
       const pul = mesh(new THREE.CylinderGeometry(2.6, 2.6, 1.6, 20), M.frame);
       pul.position.copy(anchor); pul.rotation.x = Math.PI / 2; G.add(pul);
       if (!(tpl.props || []).some(isTower) && !h.noTower) G.add(tower(an[0] + (an[0] > 100 ? 6 : -6), front, 'cb', tpl));

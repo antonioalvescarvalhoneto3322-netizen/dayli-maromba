@@ -22,6 +22,14 @@ function spiderBench({ info }) {
 }
 const CHEST = 12;
 
+/** rosca saco: o cabo encosta entre as pernas, logo abaixo da virilha, quando a reta até a barra passaria pelo corpo */
+const crotchVia = (info, from, anchor) => {
+  const c = info.feet.R.hip.clone().add(info.feet.L.hip).multiplyScalar(0.5).add(new V3(6, -14, 0));
+  const t = (c.x - anchor.x) / (from.x - anchor.x);
+  if (!(t > 0 && t < 1)) return null;
+  return anchor.y + (from.y - anchor.y) * t > c.y ? c : null;
+};
+
 /** máquina de tríceps / rosca scott: alavancas dos pegadores até um eixo atrás */
 const leverHandles = (pivotFn) => ({ info }) => {
   const G = new THREE.Group();
@@ -97,6 +105,8 @@ export default {
   byId: {
     'rosca-martelo': { palm: 'in' },
     'rosca-martelo-corda': { palm: 'in', handZ: 9 },
+    // rosca saco: de costas para a polia e de frente para a câmera; o cabo vem de trás por entre as pernas até a barra
+    'rosca-cabo': { footZ: 14, kneeZ: 14, bandAnchor: [50, 172], cableVia: crotchVia, cableR: 0.7, cam: { yaw: 60, pitch: 5 } },
     'rosca-inversa-barra': { palm: 'pro' },
     'triceps-pulley-corda': { palm: 'in', handZ: 7 },
     'triceps-supinado-polia': { palm: 'sup' },
