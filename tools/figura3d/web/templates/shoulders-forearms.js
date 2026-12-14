@@ -1,6 +1,6 @@
 // Ombros e antebraços.
 import * as THREE from 'three';
-import { V3 } from './common.js';
+import { V3, shoulderArc, elbowDir } from './common.js';
 import { rod, beam, M } from '../props.js';
 
 /** desenvolvimento na máquina: pegadores em alavancas que sobem de um eixo atrás do encosto */
@@ -23,7 +23,11 @@ export default {
     press: { footZ: 14, kneeZ: 15, toeOut: 10, handZ: 25, elbowZ: 30, hand: 'grip', palm: 'fwd', props3d: pressMachine, cam: { yaw: 34, pitch: 8 }, gears: { db: { handZ: 24 }, mc: { handZ: 24, palm: 'in' } } },
     press_arnold: { footZ: 14, kneeZ: 15, toeOut: 10, handZ: (k) => 9 + 15 * k, elbowZ: (k) => 12 + 18 * k, hand: 'grip', palm: (k) => (k < 0.5 ? 'back' : 'fwd'), cam: { yaw: 34, pitch: 8 } },
     front_raise: { footZ: 11, handZ: 15, elbowZ: 16, hand: 'grip', palm: 'down', cam: { yaw: 32, pitch: 7 }, gears: { bb: { handZ: 17 } } },
-    rev_fly: { footZ: 12, kneeZ: 12, handZ: 2, elbowZ: 8, hand: 'grip', palm: 'in', lookAhead: 0.3, cam: { yaw: -20, pitch: 24 } },
+    // inclinado à frente, os braços abrem em arco para os lados (não para trás); câmera de frente-lado mostra a abertura
+    rev_fly: {
+      footZ: 12, kneeZ: 12, hand: 'grip', palm: 'in', lookAhead: 0.3,
+      handPath: shoulderArc([3, -50, 6], [2, -8, 50]), elbowAt: elbowDir((k) => [-2, -22 + 30 * k, 22 + 6 * k]), cam: { yaw: 52, pitch: 22 },
+    },
     upright_row: { footZ: 11, handZ: 9, elbowZ: 30, hand: 'grip', palm: 'back', elbowPole: [-2, 6, 0], cam: { yaw: 32, pitch: 7 } },
     wrist_curl: { footZ: 12, kneeZ: 12, handZ: 12, elbowZ: 12, hand: 'grip', palm: 'up', barKind: 'short', cam: { yaw: 36, pitch: 14 }, gears: { db: { handZ: 13 } } },
     wrist_curl_rev: { footZ: 12, kneeZ: 12, handZ: 12, elbowZ: 12, hand: 'grip', palm: 'down', barKind: 'short', cam: { yaw: 36, pitch: 14 }, gears: { db: { handZ: 13 } } },

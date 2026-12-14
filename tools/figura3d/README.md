@@ -54,6 +54,8 @@ vírgula. Para refazer um exercício: `node render.mjs anims rosca-direta-barra 
   smith, polias, máquinas articuladas).
 - `web/retarget.js` (2D → 3D), `web/rig.js` (esqueleto e skinning), `web/outfit.js` (roupa, tênis, cabelo, cor dos
   músculos), `web/studio.js` (luz, sombras, câmera), `web/app.js` (página de renderização).
+  O retarget não deixa o pé (com os dedos) atravessar o chão ou o colchonete: se atravessar, sobe o tornozelo o que
+  faltar. Para desligar num exercício, use a dica `footFloor: false`.
 - `probe.mjs <id> <k>` mostra a posição de mãos e pés de um quadro (útil para acertar contato com o aparelho).
 
 ## Licenças

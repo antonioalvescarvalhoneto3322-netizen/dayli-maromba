@@ -7,6 +7,21 @@ import { box, rod, beam, M } from '../props.js';
 const restAtSide = (k, s, hand, prep, info) => (s === 'L' ? info.sh3.clone().add(new V3(1.5, -45, -2.5)) : hand);
 const restOnKnee = (k, s, hand, prep, info) => (s === 'L' ? info.feet.L.knee.clone().add(new V3(0.5, 5, -1)) : hand);
 
+/** banco inclinado da rosca spider: o peito apoia no estofado, que termina na altura do ombro; os braços descem pela frente */
+function spiderBench({ info }) {
+  const G = new THREE.Group();
+  const hip = info.hip.clone().setZ(0), sh = info.hands.R.shoulder.clone().setZ(0);
+  const u = sh.clone().sub(hip).normalize(), n = new V3(u.y, -u.x, 0); // n: frente do peito
+  const len = 46, th = 5;
+  const c = sh.clone().addScaledVector(u, -6 - len / 2).addScaledVector(n, CHEST + th / 2);
+  const pad = box(len, th, 30, M.pad, 2.2); pad.position.copy(c); pad.rotation.z = Math.atan2(u.y, u.x); G.add(pad);
+  const foot = new V3(c.x + 6, 3.5, 0);
+  G.add(beam(c.clone().addScaledVector(n, th / 2), foot, 6, M.frame));
+  const base = box(56, 3.5, 40, M.frame, 1); base.position.set(foot.x - 4, 1.8, 0); G.add(base);
+  return G;
+}
+const CHEST = 12;
+
 /** máquina de tríceps / rosca scott: alavancas dos pegadores até um eixo atrás */
 const leverHandles = (pivotFn) => ({ info }) => {
   const G = new THREE.Group();
@@ -50,7 +65,10 @@ export default {
       footZ: 13, handZ: 14, elbowZ: 15, hand: 'grip', palm: 'sup', cam: { yaw: 28, pitch: 10 },
       gears: { mc: { props3d: leverHandles((info) => new V3(info.feet.R.knee.x + 8, info.feet.R.knee.y + 10, 0)) } },
     },
-    spider: { use: { props: [{ l: [74, 136, 114, 96], w: 6 }, { r: [86, 125, 6, 52] }] }, footZ: 12, handZ: 17, elbowZ: 18, hand: 'grip', palm: 'sup', cam: { yaw: 34, pitch: 12 } },
+    spider: {
+      use: { props: [] }, noGenericProps: true, props3d: spiderBench, params: (p) => Object.assign(p, { y: 106, footAt: [48, 174] }),
+      footZ: 12, handZ: 17, elbowZ: 18, hand: 'grip', palm: 'sup', cam: { yaw: 34, pitch: 12 },
+    },
     pushdown: { footZ: 11, kneeZ: 11, handZ: 8, elbowZ: 16, hand: 'grip', palm: 'pro', cam: { yaw: 30, pitch: 8 } },
     tri_machine: {
       footZ: 13, handZ: 20, elbowZ: 19, hand: 'grip', palm: 'neutral', cam: { yaw: 32, pitch: 10 },

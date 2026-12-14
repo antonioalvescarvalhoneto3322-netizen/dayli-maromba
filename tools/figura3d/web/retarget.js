@@ -48,6 +48,26 @@ export class Retarget {
     this.T = H('upperarm01.R').dot(this.restTorso);
     this.ANKLE_H = rig.ankleHeight;
     this.VA = this.ANKLE_H - 4.5; // o app desenha a sola 4,5 abaixo do "tornozelo"
+    // pele do pé e dos dedos (1 em cada 3 vértices), para o apoio no chão; SOLE = altura da sola em pé (o tênis fica abaixo)
+    this.feetPts = { R: [], L: [] };
+    this.SOLE = Infinity;
+    for (let v = 0; v < rig.n; v += 3) {
+      let bw = 0, bi = -1;
+      for (let j = rig.wOff[v]; j < rig.wOff[v + 1]; j++) if (rig.wVal[j] > bw) { bw = rig.wVal[j]; bi = rig.wIdx[j]; }
+      const m = bi >= 0 && /^(?:foot|toe\d-\d)\.([RL])$/.exec(rig.bones[bi].name);
+      if (!m) continue;
+      const p = new V3(rig.rest[3 * v], rig.rest[3 * v + 1], rig.rest[3 * v + 2]);
+      this.feetPts[m[1]].push({ bone: rig.bones[bi].name, p });
+      this.SOLE = Math.min(this.SOLE, p.y);
+    }
+    this.SOLE += this.ANKLE_H - H('foot.R').y; // de coordenada de repouso para altura acima do chão
+  }
+
+  /** menor altura da pele do pé (com os dedos) no esqueleto já resolvido */
+  footLow(s) {
+    let mn = Infinity;
+    for (const q of this.feetPts[s]) mn = Math.min(mn, this.rig.xf(q.bone, q.p).y);
+    return mn;
   }
 
   params(tpl, k) { return tpl.at ? tpl.at(E.frac(k)) : E.mix(tpl.A, tpl.B, E.ease(E.clamp01(k))); }
@@ -151,6 +171,8 @@ export class Retarget {
         target.sub(hip3).applyQuaternion(q).add(hip3);
         pole.sub(hip3).applyQuaternion(q).add(hip3);
       }
+      const fl = extra.footLift && extra.footLift[s];
+      if (fl) { target.y += fl; pole.y += fl; }
       const { J: knee3, E: ank3 } = ik2(hip3, target, this.TH, this.SH, pole);
       const thighD = knee3.clone().sub(hip3), shinD = ank3.clone().sub(knee3);
       const lside = hinge(thighD, shinD, Z.clone().negate());
@@ -255,6 +277,18 @@ export class Retarget {
       info.hands[s] = { grip: gripPt, wrist: wr3, elbow: elb3, shoulder: sh3, dir: hDir, palm: pN, mode, hand2: a.hand };
     }
     rig.solve({ hip, world, local });
+    // apoio dos pés: o pé (com os dedos) não atravessa o chão nem o colchonete; se atravessar, sobe o alvo do
+    // tornozelo o que faltar e refaz a pose (até 2 vezes: na vista frontal a direção do pé depende da canela)
+    if (h.footFloor !== false && (extra.footPass || 0) < 2) {
+      const top = (h.mat ? 0.8 : 0) + this.SOLE - 0.4;
+      const lift = Object.assign({ R: 0, L: 0 }, extra.footLift);
+      let more = false;
+      for (const s of ['R', 'L']) {
+        const need = top - this.footLow(s);
+        if (need > 0.3) { lift[s] += need; more = true; }
+      }
+      if (more) return this.pose(name, k, hints, Object.assign({}, extra, { footLift: lift, footPass: (extra.footPass || 0) + 1 }));
+    }
     info.world = world; info.local = local;
     info.shoulderMid = rig.jointHead('upperarm01.R').add(rig.jointHead('upperarm01.L')).multiplyScalar(0.5);
     info.neck = rig.jointHead('neck01');

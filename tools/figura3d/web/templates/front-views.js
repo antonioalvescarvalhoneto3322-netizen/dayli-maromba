@@ -58,7 +58,7 @@ function abductorMachine({ info }) {
   const seat = box(34, 6, 36, M.pad, 2.6); seat.position.set(6, info.hip.y - 10, 0); G.add(seat);
   const back = box(6, 44, 32, M.pad, 2.4); back.position.set(-12, info.hip.y + 16, 0); back.rotation.z = 0.12; G.add(back);
   G.add(beam(new V3(4, 2, 0), new V3(4, info.hip.y - 13, 0), 6, M.frame));
-  const f = box(60, 3.5, 44, M.frame, 1); f.position.set(6, 1.8, 0); G.add(f);
+  const f = box(60, 3.5, 64, M.frame, 1); f.position.set(6, 1.8, 0); G.add(f);
   for (const s of ['R', 'L']) {
     const sg = s === 'R' ? 1 : -1, kn = info.feet[s].knee;
     const pad = box(14, 12, 4, M.pad, 1.8); pad.position.copy(kn).add(new V3(-4, 0, sg * 6.5)); G.add(pad);
@@ -76,7 +76,7 @@ export default {
     },
     fly_floor: {
       use: { A: Object.assign({}, T.floorpress.B, { handAt: undefined, uaL: 1 }), B: Object.assign({}, T.floorpress.B, { handAt: undefined, uaL: 1 }), props: [] },
-      gear: 'db', footZ: 15, kneeZ: 17, hand: 'grip', palm: 'up', handPath: shoulderArc([0, -2, 39], [3, 42, -6]), elbowAt: elbowDir([0, -2, 30]),
+      gear: 'db', footZ: 15, kneeZ: 17, hand: 'grip', palm: 'up', handPath: shoulderArc([-2, 7, 47], [3, 42, -6]), elbowAt: elbowDir((k) => [8 * (1 - k), -6 * (1 - k), 28]),
       mat: { len: 150, width: 70, x: 10 }, cam: { yaw: 22, pitch: 22 },
     },
     fly_machine: {
@@ -101,13 +101,23 @@ export default {
     },
     lat_raise: { handX: 3, elbowX: -3, hand: 'grip', palm: 'down', footX: 1, kneeX: 14, cam: { yaw: 52, pitch: 8 } },
     lat_raise_cable: { handX: 6, elbowX: -3, hand: 'grip', palm: 'down', oneHand: true, cableHand: 'L', cam: { yaw: 52, pitch: 8 } },
-    abductor: { noGenericProps: true, props3d: abductorMachine, handX: 2, elbowX: -6, hand: 'grip', palm: 'in', handPath: (k, s, hand, prep, info) => info.feet[s].hip.clone().add(new V3(1, -5, s === 'R' ? 15 : -15)), cam: { yaw: 50, pitch: 12 } },
+    // sentado: as coxas abrem girando no quadril em torno do eixo vertical (joelhos e pés vão juntos para fora)
+    abductor: {
+      noGenericProps: true, props3d: abductorMachine, handX: 2, elbowX: -6, hand: 'grip', palm: 'in',
+      params: (p) => Object.assign(p, { th: 8, sh: -6 }), legSwing: (k) => 30 * k, legSwingAxis: [0, 1, 0],
+      handPath: (k, s, hand, prep, info) => info.feet[s].hip.clone().add(new V3(1, -5, s === 'R' ? 15 : -15)), cam: { yaw: 62, pitch: 18 },
+    },
     abd_cable: { handX: 0, elbowX: -4, hand: { L: 'relaxed', R: 'grip' }, palm: 'in', cam: { yaw: 50, pitch: 8 } },
     side_leg: { handX: 0, elbowX: -4, hand: 'flat', flatDir: [0, 1, 0], palm: 'in', cam: { yaw: 50, pitch: 8 } },
-    side_abd: { handX: 2, elbowX: -4, hand: 'flat', footX: 1, kneeX: 2, mat: { len: 60, width: 150, x: 4, z: 0 }, cam: { yaw: 50, pitch: 16 } },
+    // o braço de baixo estendido para além da cabeça, no colchonete (antes descia para dentro do chão); o de cima no quadril
+    side_abd: {
+      handX: 2, elbowX: -4, hand: 'flat', footX: 1, kneeX: 2, mat: { len: 60, width: 150, x: 4, z: 0 }, cam: { yaw: 50, pitch: 16 },
+      params: (p) => Object.assign(p, { y: (p.y ?? 162) - 5, ua2: -76, fa2: -84 }),
+      handPath: (k, s, hand, prep, info) => (info.sh3.y < info.hip.y ? info.sh3.clone().add(new V3(3, 4, 46)) : hand),
+    },
     fire_hydrant: {
       use: { A: quad, B: quad, props: [] }, params: (p) => Object.assign(p, { y: (p.y ?? 128) + 10.5, t: (p.t ?? 90) + 10 }), floorHands: true, footZ: 9, kneeZ: 9, handZ: 15, elbowZ: 15, hand: 'flat', mirrorLegs: false,
-      legSwing: (k, s) => (s === 'R' ? 62 * k : 0), mat: { len: 150, width: 56, x: -10 }, cam: { yaw: -28, pitch: 14 },
+      legSwing: (k, s) => (s === 'R' ? 62 * k : 0), mat: { len: 150, width: 56, x: -10 }, cam: { yaw: -70, pitch: 22 }, // de trás: a abertura da perna fica de lado
     },
     sumo: {
       handX: 6, elbowX: 0, hand: 'grip', palm: 'in', toeOut: 30, kneeX: 10,

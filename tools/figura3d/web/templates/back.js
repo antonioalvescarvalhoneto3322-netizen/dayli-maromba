@@ -151,7 +151,10 @@ export default {
     'barra-fixa-supinada': { palm: 'sup', handZ: 18, elbowZ: 22 },
     'remada-elastico': { handZ: 10 },
     'remada-unilateral-mochila': { gear: 'bp' },
-    'encolhimento-mochila': {},
+    // as duas mãos juntas na alça da mochila, à frente das coxas (com as mãos afastadas a mochila ficava numa mão só)
+    'encolhimento-mochila': {
+      hand: 'grip', palm: 'back', handPath: (k, s, hand, prep, info) => info.sh3.clone().setZ(s === 'R' ? 4.5 : -4.5).add(new V3(13, -49, 0)),
+    },
     '_custom-dorsais-db': { tplAs: 'row_bent', footZ: 12, kneeZ: 12.5, handZ: 17, elbowZ: 21, hand: 'grip', palm: 'in', lookAhead: 0.3, cam: { yaw: -38, pitch: 12 } },
     'pullover-polia': { handZ: 9, palm: 'in' },
   },

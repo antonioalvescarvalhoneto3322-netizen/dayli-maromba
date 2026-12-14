@@ -43,6 +43,13 @@ export default {
     'flexao-fechada': { handZ: 14, elbowZ: 18 },
     'flexao-aberta': { handZ: 31, elbowZ: 36 },
     'flexao-archer': { handZ: 33, elbowZ: 36 },
+    // no fim do empurrão o corpo sobe mais e as mãos saem do chão
+    'flexao-explosiva': {
+      params: (p, k) => {
+        const j = Math.min(1, Math.max(0, (k - 0.7) / 0.3)) ** 2;
+        return Object.assign(p, { t: p.t + 7 * j, th: p.th + 7 * j, sh: p.sh + 7 * j, handAt: [138 + 2 * j, 174 - 10 * j] });
+      },
+    },
     'supino-reto-halteres': { handZ: 21 },
     'supino-inclinado-halteres': { handZ: 21 },
     '_custom-peito-db': { tplAs: 'floorpress', footZ: 16, kneeZ: 18, toeOut: 12, handZ: 21, elbowZ: 28, hand: 'grip', palm: 'pro', mat: { len: 150, width: 56, x: 8 }, cam: { yaw: 26, pitch: 17 } },
