@@ -63,6 +63,7 @@ export const EX3D: Record<string, { cover: number; anim: number }> = {
   "coice-maquina": { cover: require('../../assets/ex3d/coice-maquina/cover.webp'), anim: require('../../assets/ex3d/coice-maquina/anim.webp') },
   "coice-polia": { cover: require('../../assets/ex3d/coice-polia/cover.webp'), anim: require('../../assets/ex3d/coice-polia/anim.webp') },
   "coice-quatro-apoios": { cover: require('../../assets/ex3d/coice-quatro-apoios/cover.webp'), anim: require('../../assets/ex3d/coice-quatro-apoios/anim.webp') },
+  "correr-parado": { cover: require('../../assets/ex3d/correr-parado/cover.webp'), anim: require('../../assets/ex3d/correr-parado/anim.webp') },
   "crossover-elastico": { cover: require('../../assets/ex3d/crossover-elastico/cover.webp'), anim: require('../../assets/ex3d/crossover-elastico/anim.webp') },
   "crossover-polia-alta": { cover: require('../../assets/ex3d/crossover-polia-alta/cover.webp'), anim: require('../../assets/ex3d/crossover-polia-alta/anim.webp') },
   "crossover-polia-baixa": { cover: require('../../assets/ex3d/crossover-polia-baixa/cover.webp'), anim: require('../../assets/ex3d/crossover-polia-baixa/anim.webp') },

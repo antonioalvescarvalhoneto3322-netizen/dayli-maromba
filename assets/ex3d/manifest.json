@@ -32,7 +32,7 @@
  "_custom-cardio-cd": {
   "frames": 16,
   "periodMs": 800,
-  "kb": 50.8
+  "kb": 51.3
  },
  "_custom-costas-bw": {
   "frames": 12,
@@ -308,6 +308,11 @@
   "frames": 12,
   "periodMs": 3402,
   "kb": 42.4
+ },
+ "correr-parado": {
+  "frames": 16,
+  "periodMs": 800,
+  "kb": 51.8
  },
  "crossover-elastico": {
   "frames": 12,

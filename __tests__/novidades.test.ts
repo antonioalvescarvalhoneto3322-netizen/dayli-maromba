@@ -60,7 +60,7 @@ describe('exercícios que faltavam', () => {
 describe('seção de Cardio', () => {
   it('tem Escada, Esteira e Bike, só com cronômetro (sem carga)', () => {
     const cardio = search('', 'cardio');
-    expect(cardio).toEqual(expect.arrayContaining(['escada', 'esteira', 'bike']));
+    expect(cardio).toEqual(expect.arrayContaining(['escada', 'esteira', 'bike', 'correr-parado']));
     for (const id of cardio) {
       expect(isCardio(ex(id))).toBe(true);
       expect(ex(id).gear).toBe('cd');
@@ -204,7 +204,7 @@ describe('animações', () => {
     expect(stillPos(normal).k).toBe(1);
   });
   it('catálogo continua consistente', () => {
-    expect(EXERCISES.length).toBe(183);
+    expect(EXERCISES.length).toBe(184);
     expect(findExercise(base(), 'remada-cavalinho')).toBeDefined();
   });
 });

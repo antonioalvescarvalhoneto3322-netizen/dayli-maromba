@@ -1065,15 +1065,18 @@ TPL.stairs = {
 // cardio criado pela pessoa: corrida no lugar, elevando os joelhos
 TPL.jog = {
   at: (k) => {
+    // fase deslocada de 1/8 de volta: nenhum dos quadros 0, 1/4, 1/2 e 3/4 fica com os dois pés no chão, e a capa
+    // (coverK) pega o joelho direito no ponto mais alto
+    const p = k + 0.875;
     const up = (ph) => Math.max(0, Math.sin(TAU * ph));
-    const l1 = up(k), l2 = up(k + 0.5), sw = Math.sin(TAU * k);
+    const l1 = up(p), l2 = up(p + 0.5), sw = Math.sin(TAU * p);
     return {
       x: 100, y: 99 - 2.5 * Math.max(l1, l2), t: 178,
       th: 2 + 70 * l1, sh: 2 - 32 * l1, ft: 90 + 14 * l1, th2: 2 + 70 * l2, sh2: 2 - 32 * l2, ft2: 90 + 14 * l2,
       ua: 32 * sw, fa: 32 * sw + 82, ua2: -32 * sw, fa2: -32 * sw + 82,
     };
   },
-  period: 800, track: 'knee',
+  period: 800, track: 'knee', coverK: 0.375,
 };
 
 // ---------- renderização ----------
